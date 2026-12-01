@@ -1,0 +1,960 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OS image builds and recovery</title><style>:root{color-scheme:only light;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203046;background:#f5f7fa;font-size:16px;line-height:1.65}body{margin:0;background:#f5f7fa;color:#203046}header{background:#edf3f8;color:#17324d;border-bottom:1px solid #dce3eb;padding:15px max(24px,calc((100vw - 1000px)/2));font-size:14px;letter-spacing:.04em}main{box-sizing:border-box;max-width:1080px;margin:28px auto;padding:36px 44px;background:#fff;border:1px solid #e0e5eb;border-radius:8px}h1,h2,h3{line-height:1.25;color:#162c43}h1{font-size:32px;margin:0 0 22px}h2{font-size:23px;margin:38px 0 16px;border-bottom:1px solid #e1e7ee;padding-bottom:10px}h3{font-size:19px;margin-top:28px}p{margin:15px 0}a{color:#075dab;text-decoration:none}a:hover{text-decoration:underline}table{border-collapse:collapse;width:100%;font-size:14px;margin:22px 0;display:block;overflow:auto}th{background:#edf3f8;text-align:left}th,td{border:1px solid #dce3eb;padding:10px 12px;vertical-align:top;min-width:130px}tr:nth-child(even){background:#fafbfd}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#f0f3f6;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{background:#f2f5f8;border:1px solid #dce4ec;padding:18px;overflow:auto;border-radius:5px;line-height:1.5}pre code{background:none;padding:0;white-space:pre;overflow-wrap:normal}blockquote{border-left:4px solid #789ab9;margin:22px 0;padding:1px 20px;background:#f4f8fc;color:#42566b}img{display:block;max-width:100%;height:auto;margin:24px auto}li{margin:5px 0}footer{font-size:13px;color:#576b80;padding-top:24px;margin-top:32px;border-top:1px solid #e1e7ee}@media(max-width:700px){main{margin:0;padding:24px 18px;border-radius:0}h1{font-size:27px}h2{font-size:21px}table{font-size:13px}header{padding:12px 18px}}
+header{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;row-gap:4px}.docs-brand{display:inline-flex;align-items:center;gap:9px}.docs-brand .mykos-brand-flower{display:block;width:22px;height:31px;flex:0 0 22px}
+footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{display:block;width:14px;height:20px;flex:0 0 14px}</style><header><span class="docs-brand"><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
+<span>MYKOS / DOCUMENTATION</span></span> · <a href="/mykos/">Dashboard</a> · <a href="/mykos/api/v2/docs">API</a></header><main><h1 id="os-image-builds-and-recovery">OS image builds and recovery</h1>
+<p><a href="README.html">Documentation index</a></p>
+<p>The image catalog contains 34 native selections and 52 VM-backed selections.
+Native images use one of three build engines; EL VMs add a signed kernel to a copy of their matching native image; other modern desktop VMs use unattended
+installation, while six legacy VM selections require interactive setup.
+The tables below describe accepted choices, not blanket certification of every
+new installation, host, application or snapshot combination.</p>
+<p>For Windows VMs, installation and a reusable MYKOS image are separate milestones. After
+installation completes, MYKOS captures startup RAM and commits the installed disk
+and memory together. If that capture fails, the installed disk stays available:
+rerun Build to finish it without reinstalling. The image builder briefly pauses
+during this startup capture so busy Windows guests cannot keep dirtying RAM faster
+than it can be compressed. The builder resumes on capture success or failure.
+Ordinary VM snapshots start with live precopy. If a busy guest keeps dirtying
+RAM for 30 seconds, MYKOS pauses only that guest and allows 60 seconds to
+finish the RAM capture, then flushes and copies matching disks. Failure cancels the capture and resumes the source;
+an incomplete snapshot is never published. Incomplete
+compressed streams are removed and never published as valid checkpoints.</p>
+<!-- contents:start -->
+<p><strong>Contents</strong></p>
+<ul>
+<li><a href="#start-or-resume-a-build">Start or resume a build</a><ul>
+<li><a href="#all-supported-instance-types">All supported instance types</a><ul>
+<li><a href="#native-el-and-other-linux-containers">Native EL and other Linux containers</a></li>
+<li><a href="#all-supported-vm-types">All supported VM types</a></li>
+</ul>
+</li>
+<li><a href="#android-x86-legacy-installer">Android-x86 legacy installer</a></li>
+</ul>
+</li>
+<li><a href="#instance-startup-hooks">Instance startup hooks</a></li>
+<li><a href="#build-output-and-instance-storage">Build output and instance storage</a></li>
+<li><a href="#memory-and-host-dependencies">Memory and host dependencies</a><ul>
+<li><a href="#running-container-limit">Running-container limit</a></li>
+<li><a href="#release-memory-from-idle-image-bases">Release memory from idle image bases</a></li>
+</ul>
+</li>
+<li><a href="#build-credentials">Build credentials</a></li>
+<li><a href="#fedora-gnome-desktop-vms">Fedora GNOME desktop VMs</a></li>
+<li><a href="#ubuntu-provisioning">Ubuntu provisioning</a></li>
+<li><a href="#windows-provisioning">Windows provisioning</a></li>
+<li><a href="#macos-provisioning">macOS provisioning</a></li>
+<li><a href="#images-containers-and-snapshots">Images containers and snapshots</a></li>
+<li><a href="#api">API</a></li>
+<li><a href="#sql-server-on-native-linux">SQL Server on native Linux</a></li>
+<li><a href="#retrying-a-failed-image-commit">Retrying a failed image commit</a></li>
+<li><a href="#rocky-linux-and-almalinux-native-images">Rocky Linux and AlmaLinux native images</a><ul>
+<li><a href="#update-an-existing-image">Update an existing image</a></li>
+<li><a href="#base-console-sessions">Base console sessions</a></li>
+</ul>
+</li>
+<li><a href="#lifecycle-checks-and-recovery">Lifecycle checks and recovery</a><ul>
+<li><a href="#native-build-workspace-ownership">Native build workspace ownership</a></li>
+</ul>
+</li>
+<li><a href="#select-image-and-instance-ram">Select image and instance RAM</a></li>
+<li><a href="#legacy-enterprise-linux-guests">Legacy Enterprise Linux guests</a></li>
+<li><a href="#legacy-repository-mirrors">Legacy repository mirrors</a></li>
+<li><a href="#native-build-troubleshooting">Native build troubleshooting</a></li>
+</ul>
+<!-- contents:end -->
+
+<h2 id="start-or-resume-a-build">Start or resume a build</h2>
+<p>From the main menu, use <strong>2. Containers → c. Build image</strong>. An already-open
+terminal menu keeps its loaded shell functions: exit and reopen it after an
+upgrade before starting another build. The pane&#39;s <strong>+</strong> creates an instance from
+an available image; it does not build a missing image.</p>
+<p>For one native build without menu prompts, use the installed entry point:</p>
+<pre><code class="language-bash">sudo bash /usr/local/share/mykos/pos/pos --build-image centos6
+</code></pre>
+<p>Substitute one native identifier from the table. An existing image is reused;
+this command does not replace it. Inspect and explicitly manage an old image
+through the image controls before rebuilding it. Select only the needed image;
+never use the bulk <code>all</code> build as application or documentation validation.</p>
+<p>Full local administrators can open <strong>Jobs</strong> for tracked native builds and syncs,
+plus observed VM builder state. History begins when tracking was installed;
+older native builds are not reconstructed. A saved VM status can be older than
+the recorded native history. A successful command may have reused an existing
+image. See <a href="UI_GUIDE.html#jobs--recovery">Jobs &amp; Recovery</a>.</p>
+<p>For an unattended VM build, run one command as root, with no account/password
+or Finish prompts:</p>
+<pre><code class="language-bash">sudo /usr/local/sbin/mykos-image-build ubuntu22.04
+sudo /usr/local/sbin/mykos-image-build win10
+sudo /usr/local/sbin/mykos-image-build wns2022
+sudo /usr/local/sbin/mykos-image-build mac15
+</code></pre>
+<h3 id="all-supported-instance-types">All supported instance types</h3>
+<p>MYKOS supports both native Linux containers and VM-backed instances. Legacy
+EL6/EL7 entries and current native choices appear beside the VM types. Host
+support is separate: RHEL 9 is the stable target, RHEL 10 is preview-only, and
+EL6/EL7/EL8 guest availability does not add those releases as host platforms.
+These are the current accepted image/instance selections, not a claim that every
+fresh guest installation has been retested on every host.</p>
+<h4 id="native-el-and-other-linux-containers">Native EL and other Linux containers</h4>
+<p>Run <code>sudo mykos</code>, choose <strong>2. Containers</strong>, then <strong>c. Build image</strong> and enter one OS identifier from
+this table. Native builds use vendor RPM assembly, Kickstart/rootfs creation, or official OCI bases and Podman, rather than
+<code>pos/vm build</code> or the VM-only <code>mykos-image-build</code> command.</p>
+<table>
+<thead>
+<tr>
+<th>Native guest/image type</th>
+<th>OS identifier entered at the menu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Red Hat Enterprise Linux 6.10 (legacy)</td>
+<td><code>rh6</code></td>
+</tr>
+<tr>
+<td>Red Hat Enterprise Linux 7.9 (legacy)</td>
+<td><code>rh7</code></td>
+</tr>
+<tr>
+<td>Red Hat Enterprise Linux 8</td>
+<td><code>rh8</code></td>
+</tr>
+<tr>
+<td>Red Hat Enterprise Linux 9</td>
+<td><code>rh9</code></td>
+</tr>
+<tr>
+<td>Red Hat Enterprise Linux 10</td>
+<td><code>rh10</code></td>
+</tr>
+<tr>
+<td>Rocky Linux 8</td>
+<td><code>rocky8</code></td>
+</tr>
+<tr>
+<td>Rocky Linux 9</td>
+<td><code>rocky9</code></td>
+</tr>
+<tr>
+<td>Rocky Linux 10</td>
+<td><code>rocky10</code></td>
+</tr>
+<tr>
+<td>AlmaLinux 8</td>
+<td><code>alma8</code></td>
+</tr>
+<tr>
+<td>AlmaLinux 9</td>
+<td><code>alma9</code></td>
+</tr>
+<tr>
+<td>AlmaLinux 10</td>
+<td><code>alma10</code></td>
+</tr>
+<tr>
+<td>Oracle Linux 6.10 / 7.9 (legacy)</td>
+<td><code>oracle6</code>, <code>oracle7</code></td>
+</tr>
+<tr>
+<td>Oracle Linux 8</td>
+<td><code>oracle8</code></td>
+</tr>
+<tr>
+<td>Oracle Linux 9</td>
+<td><code>oracle9</code></td>
+</tr>
+<tr>
+<td>Oracle Linux 10</td>
+<td><code>oracle10</code></td>
+</tr>
+<tr>
+<td>CentOS 6.10 / 7.9.2009 (legacy)</td>
+<td><code>centos6</code>, <code>centos7</code></td>
+</tr>
+<tr>
+<td>Scientific Linux 6.10 / 7.9 (legacy)</td>
+<td><code>scientific6</code>, <code>scientific7</code></td>
+</tr>
+<tr>
+<td>Springdale Linux 6.10 / 7.9 (legacy)</td>
+<td><code>springdale6</code>, <code>springdale7</code></td>
+</tr>
+<tr>
+<td>CentOS Stream 8</td>
+<td><code>centos8</code></td>
+</tr>
+<tr>
+<td>CentOS Stream 9</td>
+<td><code>centos9</code></td>
+</tr>
+<tr>
+<td>CentOS Stream 10</td>
+<td><code>centos10</code></td>
+</tr>
+<tr>
+<td>Fedora 43</td>
+<td><code>fedora43</code></td>
+</tr>
+<tr>
+<td>Fedora 44</td>
+<td><code>fedora44</code></td>
+</tr>
+<tr>
+<td>SQL Server 2022 on native Linux</td>
+<td><code>mssql2022</code></td>
+</tr>
+<tr>
+<td>SQL Server 2025 on native Linux</td>
+<td><code>mssql2025</code></td>
+</tr>
+<tr>
+<td>Debian 13</td>
+<td><code>debian13</code></td>
+</tr>
+<tr>
+<td>Arch Linux (rolling)</td>
+<td><code>archlinux</code></td>
+</tr>
+<tr>
+<td>SUSE Linux Enterprise BCI Init 15 SP7</td>
+<td><code>sles15sp7</code></td>
+</tr>
+<tr>
+<td>Amazon Linux 2023</td>
+<td><code>amazon2023</code></td>
+</tr>
+<tr>
+<td>Alpine Linux 3.24 (OpenRC)</td>
+<td><code>alpine</code></td>
+</tr>
+</tbody></table>
+<p>For final archived EL6/EL7 releases, see <a href="#legacy-enterprise-linux-guests">legacy native guests</a>
+and <a href="#legacy-repository-mirrors">LAN-only legacy mirrors</a>. These include archived
+userspaces; the selection list does not imply current vendor security maintenance.</p>
+<p>The five additional native selections use official vendor OCI bases with a
+recorded digest and vendor package verification. Existing locally cached upstream
+tags are preserved. They use managed NAT networking; distro-specific VPN creation
+is not yet qualified and is unavailable. These images default to UTC. Custom guest
+timezone changes have not been qualified for memory snapshot restoration;
+snapshot preflight rejects changed timezone files without modifying the guest.
+SUSE uses the SLE BCI Init base; it does not include a full SLES subscription or
+paid vendor support. Guest support does not add Debian, Arch, SUSE, Amazon or
+Alpine as MYKOS host platforms.
+These OCI builds produce an image without keeping a generic base running;
+its base console opens on demand, and instances start from the stored image.</p>
+<p>For a new instance, choose <strong>s. ID</strong>, enter its eight-digit ID and OS selection,
+then use <strong>2. Start/Stop</strong>. Build the required base image first if it is not yet
+available. Repository access, installation media and applicable vendor licenses
+are still required for the chosen guest.</p>
+<p>The menu&#39;s <code>all</code> selection covers the <strong>16 EL images</strong>: RHEL 7–10 plus Rocky,
+AlmaLinux, Oracle and CentOS Stream 8–10. Fedora, SQL Server and the five additional native families are individual
+selections. Each example is an alternative; do not start a full image batch just
+to check application or documentation changes.</p>
+<h4 id="all-supported-vm-types">All supported VM types</h4>
+<p>Each row is an alternative example. Run only the build you need.
+The commands below use the installed toolkit path.</p>
+<table>
+<thead>
+<tr>
+<th>Guest type</th>
+<th>Unattended build command</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows 11</td>
+<td><code>sudo /usr/share/mykos/pos/vm build win11</code></td>
+</tr>
+<tr>
+<td>Windows 10</td>
+<td><code>sudo /usr/share/mykos/pos/vm build win10</code></td>
+</tr>
+<tr>
+<td>Windows 8.1 Enterprise</td>
+<td><code>sudo /usr/share/mykos/pos/vm build win8e</code></td>
+</tr>
+<tr>
+<td>Windows Server 2025</td>
+<td><code>sudo /usr/share/mykos/pos/vm build wns2025</code></td>
+</tr>
+<tr>
+<td>Windows Server 2022</td>
+<td><code>sudo /usr/share/mykos/pos/vm build wns2022</code></td>
+</tr>
+<tr>
+<td>Windows Server 2019</td>
+<td><code>sudo /usr/share/mykos/pos/vm build wns2019</code></td>
+</tr>
+<tr>
+<td>Windows Server 2016</td>
+<td><code>sudo /usr/share/mykos/pos/vm build wns2016</code></td>
+</tr>
+<tr>
+<td>RHEL 8 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rh8vm</code></td>
+</tr>
+<tr>
+<td>RHEL 8 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rh8desktopvm</code></td>
+</tr>
+<tr>
+<td>RHEL 9 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rh9vm</code></td>
+</tr>
+<tr>
+<td>RHEL 9 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rh9desktopvm</code></td>
+</tr>
+<tr>
+<td>RHEL 10 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rh10vm</code></td>
+</tr>
+<tr>
+<td>RHEL 10 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rh10desktopvm</code></td>
+</tr>
+<tr>
+<td>Rocky Linux 8 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rocky8vm</code></td>
+</tr>
+<tr>
+<td>Rocky Linux 8 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rocky8desktopvm</code></td>
+</tr>
+<tr>
+<td>Rocky Linux 9 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rocky9vm</code></td>
+</tr>
+<tr>
+<td>Rocky Linux 9 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rocky9desktopvm</code></td>
+</tr>
+<tr>
+<td>Rocky Linux 10 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rocky10vm</code></td>
+</tr>
+<tr>
+<td>Rocky Linux 10 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build rocky10desktopvm</code></td>
+</tr>
+<tr>
+<td>AlmaLinux 8 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build alma8vm</code></td>
+</tr>
+<tr>
+<td>AlmaLinux 8 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build alma8desktopvm</code></td>
+</tr>
+<tr>
+<td>AlmaLinux 9 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build alma9vm</code></td>
+</tr>
+<tr>
+<td>AlmaLinux 9 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build alma9desktopvm</code></td>
+</tr>
+<tr>
+<td>AlmaLinux 10 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build alma10vm</code></td>
+</tr>
+<tr>
+<td>AlmaLinux 10 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build alma10desktopvm</code></td>
+</tr>
+<tr>
+<td>Oracle Linux 8 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build oracle8vm</code></td>
+</tr>
+<tr>
+<td>Oracle Linux 8 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build oracle8desktopvm</code></td>
+</tr>
+<tr>
+<td>Oracle Linux 9 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build oracle9vm</code></td>
+</tr>
+<tr>
+<td>Oracle Linux 9 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build oracle9desktopvm</code></td>
+</tr>
+<tr>
+<td>Oracle Linux 10 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build oracle10vm</code></td>
+</tr>
+<tr>
+<td>Oracle Linux 10 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build oracle10desktopvm</code></td>
+</tr>
+<tr>
+<td>CentOS Stream 8 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build centos8vm</code></td>
+</tr>
+<tr>
+<td>CentOS Stream 8 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build centos8desktopvm</code></td>
+</tr>
+<tr>
+<td>CentOS Stream 9 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build centos9vm</code></td>
+</tr>
+<tr>
+<td>CentOS Stream 9 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build centos9desktopvm</code></td>
+</tr>
+<tr>
+<td>CentOS Stream 10 Server</td>
+<td><code>sudo /usr/share/mykos/pos/vm build centos10vm</code></td>
+</tr>
+<tr>
+<td>CentOS Stream 10 GNOME Desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build centos10desktopvm</code></td>
+</tr>
+<tr>
+<td>Fedora 43 GNOME desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build fedora43vm</code></td>
+</tr>
+<tr>
+<td>Fedora 44 GNOME desktop</td>
+<td><code>sudo /usr/share/mykos/pos/vm build fedora44vm</code></td>
+</tr>
+<tr>
+<td>Ubuntu 20.04</td>
+<td><code>sudo /usr/share/mykos/pos/vm build ubuntu20.04</code></td>
+</tr>
+<tr>
+<td>Ubuntu 22.04</td>
+<td><code>sudo /usr/share/mykos/pos/vm build ubuntu22.04</code></td>
+</tr>
+<tr>
+<td>Ubuntu 24.04</td>
+<td><code>sudo /usr/share/mykos/pos/vm build ubuntu24.04</code></td>
+</tr>
+<tr>
+<td>macOS 12 Monterey</td>
+<td><code>sudo /usr/share/mykos/pos/vm build mac12</code></td>
+</tr>
+<tr>
+<td>macOS 13 Ventura</td>
+<td><code>sudo /usr/share/mykos/pos/vm build mac13</code></td>
+</tr>
+<tr>
+<td>macOS 14 Sonoma</td>
+<td><code>sudo /usr/share/mykos/pos/vm build mac14</code></td>
+</tr>
+<tr>
+<td>macOS 15 Sequoia</td>
+<td><code>sudo /usr/share/mykos/pos/vm build mac15</code></td>
+</tr>
+</tbody></table>
+<p>Legacy Windows versions use interactive setup. Open the returned console, finish
+installation and reach the installed desktop, then run the matching Finish command.
+These selections use <code>create</code> and <code>prepare</code>, rather than the unattended builder.</p>
+<table>
+<thead>
+<tr>
+<th>Guest type</th>
+<th>Create image</th>
+<th>Finish after setup</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows 7 Ultimate</td>
+<td><code>sudo /usr/share/mykos/pos/vm create win7u</code></td>
+<td><code>sudo /usr/share/mykos/pos/vm prepare win7u</code></td>
+</tr>
+<tr>
+<td>Windows XP</td>
+<td><code>sudo /usr/share/mykos/pos/vm create winxp</code></td>
+<td><code>sudo /usr/share/mykos/pos/vm prepare winxp</code></td>
+</tr>
+<tr>
+<td>Windows Me</td>
+<td><code>sudo /usr/share/mykos/pos/vm create winme</code></td>
+<td><code>sudo /usr/share/mykos/pos/vm prepare winme</code></td>
+</tr>
+<tr>
+<td>Windows 2000</td>
+<td><code>sudo /usr/share/mykos/pos/vm create win2k</code></td>
+<td><code>sudo /usr/share/mykos/pos/vm prepare win2k</code></td>
+</tr>
+<tr>
+<td>Windows 98</td>
+<td><code>sudo /usr/share/mykos/pos/vm create win98</code></td>
+<td><code>sudo /usr/share/mykos/pos/vm prepare win98</code></td>
+</tr>
+<tr>
+<td>Android-x86 9.0-r2</td>
+<td><code>sudo /usr/share/mykos/pos/vm create android9</code></td>
+<td><code>sudo /usr/share/mykos/pos/vm prepare android9</code> (two Finish steps; see below)</td>
+</tr>
+</tbody></table>
+<p>From the text administration directory, <code>./vm build OS</code> and the existing
+Create Image menu use the same pipeline. Repeating the command resumes an
+unfinished unattended build using its existing disks and credentials. <code>--replace</code> explicitly archives a
+stopped previous attempt before building again. An active base builder is
+never stopped automatically by replacement. Existing ID-specific containers
+are not modified by an image build.</p>
+<p>Native OCI builds started from the text menu appear in their OS pane as
+<strong>Installing</strong>, even before an image or generic base exists. These builds need
+no installation console. After the next inventory refresh, a completed build
+appears as a prepared image.</p>
+<h3 id="android-x86-legacy-installer">Android-x86 legacy installer</h3>
+<p>Android-x86 9.0-r2 is an older compatibility guest, not a current Android release.
+The installer is fetched from the upstream project over HTTPS, checked against
+its published SHA-1 and a pinned SHA-256, and kept in private build storage.
+See the <a href="https://www.android-x86.org/releases/releasenote-9-0-r2.html">publisher release notes</a>
+and <a href="https://www.android-x86.org/installhowto.html">installation guide</a>.</p>
+<p>Run <code>sudo mykos</code>, choose <strong>2. Containers</strong>, then <strong>c. Build image</strong>, <code>android9</code> and the required RAM.
+For the direct CLI, run:</p>
+<pre><code class="language-bash">sudo /usr/share/mykos/pos/vm create android9 --ram-mib 2048
+</code></pre>
+<p>Open the returned installation console and install to the new virtual disk.
+Disk formatting inside that installer erases the selected virtual disk. Finish
+setup and reach the Android desktop, then run:</p>
+<pre><code class="language-bash">sudo /usr/share/mykos/pos/vm prepare android9
+</code></pre>
+<p>The first Finish removes installer media from the boot path and restarts the
+installed disk. Wait for the installed desktop to appear, then run the same
+Finish command again to capture matching disk and RAM. New instances inherit
+the selected image memory. No ADB, guest SSH or guest-agent access is enabled;
+use the graphical console. Keep this legacy guest isolated and apply all
+applicable vendor licensing terms.</p>
+<h2 id="instance-startup-hooks">Instance startup hooks</h2>
+<p>Optional ID-specific host scripts live at <code>/etc/mykos/instance-hooks/OS</code>. They
+run once after the new instance restores its base state, before startup is
+reported successful. Hooks must be executable root-owned files without
+group/world write access. Arguments are SHOPCODE and SHOPCODE.hostname;
+MYKOS_SHOPCODE, MYKOS_CONTAINER_NAME and MYKOS_OS are also set in the environment.
+The running generic base is never passed to these hooks.</p>
+<h2 id="build-output-and-instance-storage">Build output and instance storage</h2>
+<p>A successful <strong>unattended VM build</strong> installs and provisions the OS, verifies the installed
+system, detaches installation-only devices, captures matching RAM/device/disk
+state, commits the installed disk payload under the readable local OS image
+name. A completed generic base is eligible for the idle-base timer described
+below; it is not a permanently required running VM. The image payload is
+in <code>/opt/mykos-image/golden.tar.gz</code> as a compressed sparse archive, with an
+<code>image.json</code> manifest; it is not just the small VM wrapper. Commit temporary
+files use the VM storage filesystem instead of filling <code>/var/tmp</code>. Fast
+ID-specific startup clones the immutable prepared state into private storage
+and restores RAM. Container names remain <code>SHOPCODE.hostname</code>, for example
+<code>12345678.prod.myk.sh</code>. Changes made by an instance do not modify the base.</p>
+<h2 id="memory-and-host-dependencies">Memory and host dependencies</h2>
+<h3 id="running-container-limit">Running-container limit</h3>
+<p>MYKOS currently allows at most <strong>50 running customer instances and snapshot
+previews combined</strong>. The container graph reaches 100% at 50. Saved/stopped
+containers and captured images do not consume a running slot; image-building and
+generic base containers are excluded. A preview consumes a slot until it closes.</p>
+<p>Native Linux creation/restart, desktop creation/restart, stopped-container snapshot
+restore, and preview startup enforce the limit on the server. Workers check live
+Podman inventory while holding the shared lifecycle lock, so simultaneous requests
+cannot both claim the last slot. At the limit, stop an instance or close a preview
+before starting another. Repeating Start on an already-running instance remains
+allowed, and replacing that running instance from its snapshot reuses its slot.
+Existing workloads are never stopped automatically to enforce this ceiling.</p>
+<p>The ceiling applies to MYKOS-managed start paths; root-level Podman operations
+outside MYKOS remain administrative operations. RAM and disk readiness checks still
+apply below the count limit; 50 is a ceiling, not a promise that any mixture of
+50 guests fits a particular host.</p>
+<h3 id="release-memory-from-idle-image-bases">Release memory from idle image bases</h3>
+<p>Captured images remain available without keeping their generic base containers
+running. <code>mykos-idle-bases.timer</code> checks once per minute and stops a completed base
+after five minutes without console activity. Opening its base console starts it
+again from the saved capture; this does not reinstall the OS. Native images remain
+listed and usable for new instances even when their auto-remove base is gone.</p>
+<p>Cleanup checks the exact base name, managed labels and saved image identity.
+Unfinished builds, active console connections, terminal ownership, image operations,
+and captures/restores holding the registry lock prevent cleanup. ID-specific
+instances, saved images, golden disks, and intentional snapshots remain intact.
+Capture edits you want to keep before leaving a base console; uncaptured base edits
+are discarded when its captured state is reopened, as with the normal session reset.</p>
+<p>To inspect candidates without stopping them:</p>
+<pre><code class="language-bash">sudo /usr/local/sbin/mykos-idle-bases --dry-run
+sudo systemctl status mykos-idle-bases.timer
+sudo journalctl -u mykos-idle-bases.service
+</code></pre>
+<p>This reclaims unused base RAM without rebooting the host or stopping customer
+instances. It does not promise a fixed memory reduction: the amount depends on
+which bases were running and their resident memory.</p>
+<p>EL VMs use configurable image/new-instance RAM: Server defaults to2048 MiB and
+GNOME to4096 MiB. Each saved capture keeps its recorded hardware size. Other
+VM guests and startup captures use image-selected RAM, default2048 MiB. Unattended macOS installation temporarily uses at least4096 MiB for its second-stage filesystem, then boots at the selected runtime size before capture. Windows and Ubuntu use 12 GiB pagefile/swap. macOS manages its own swap. New native ID-specific containers use <code>--memory=2g</code> and a read-only
+<code>/sys/fs/cgroup</code> mount. The temporary native image-start helper uses 4 GiB;
+existing containers retain their creation-time limits. The QEMU image already supplies the ISO tools, and the
+macOS package generator uses Python&#39;s standard library. EL disk construction additionally requires <code>guestfs-tools</code>, <code>libguestfs</code> and
+<code>qemu-img</code>; see the EL build prerequisites. Other unattended installer-based
+profiles retain their existing dependency workflow.</p>
+<h2 id="build-credentials">Build credentials</h2>
+<p>The following account automation applies to unattended VM builds. Native guest
+root accounts are locked in the prepared images and use the native console or
+explicit operator provisioning; manual legacy VM installers have their own setup.</p>
+<p>Accounts default to <code>mykos</code> with a generated complex password. Credentials are
+stored, root-only, in <code>/var/lib/mykos/image-builds/OS/credentials.json</code> and reused
+for that OS on subsequent builds. They are not printed in progress messages.
+The authenticated API can optionally supply a different local account/password.</p>
+<h2 id="el-server-and-gnome-desktop-vms">EL Server and GNOME Desktop VMs</h2>
+<p>Public MYKOS includes separate Server and GNOME Desktop VM profiles for RHEL,
+Rocky Linux, AlmaLinux, Oracle Linux and CentOS Stream, each at major versions
+8, 9 and 10. These are independent-kernel VMs alongside the existing native
+containers; creating one never converts an existing instance. EL6/EL7 remain
+native profiles and are outside this VM feature.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Server identifiers</th>
+<th>GNOME Desktop identifiers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RHEL</td>
+<td><code>rh8vm</code>, <code>rh9vm</code>, <code>rh10vm</code></td>
+<td><code>rh8desktopvm</code>, <code>rh9desktopvm</code>, <code>rh10desktopvm</code></td>
+</tr>
+<tr>
+<td>Rocky Linux</td>
+<td><code>rocky8vm</code>, <code>rocky9vm</code>, <code>rocky10vm</code></td>
+<td><code>rocky8desktopvm</code>, <code>rocky9desktopvm</code>, <code>rocky10desktopvm</code></td>
+</tr>
+<tr>
+<td>AlmaLinux</td>
+<td><code>alma8vm</code>, <code>alma9vm</code>, <code>alma10vm</code></td>
+<td><code>alma8desktopvm</code>, <code>alma9desktopvm</code>, <code>alma10desktopvm</code></td>
+</tr>
+<tr>
+<td>Oracle Linux</td>
+<td><code>oracle8vm</code>, <code>oracle9vm</code>, <code>oracle10vm</code></td>
+<td><code>oracle8desktopvm</code>, <code>oracle9desktopvm</code>, <code>oracle10desktopvm</code></td>
+</tr>
+<tr>
+<td>CentOS Stream</td>
+<td><code>centos8vm</code>, <code>centos9vm</code>, <code>centos10vm</code></td>
+<td><code>centos8desktopvm</code>, <code>centos9desktopvm</code>, <code>centos10desktopvm</code></td>
+</tr>
+</tbody></table>
+<p>Build the matching native image first (for example <code>rh9</code> before <code>rh9vm</code>).
+The builder copies that image into an owned worker, verifies its vendor/major,
+and installs the vendor-signed kernel, bootloader and guest tools. The new disk
+gets labels from its selected guest SELinux policy; mode/type configuration is
+preserved, and the original native image is unchanged. Desktop
+profiles additionally install the vendor GNOME graphical-server environment;
+Server profiles boot to a text login. Community profiles use official vendor
+BaseOS/AppStream repositories, including the CentOS Stream 8 archive. RHEL
+requires an authorized configured repository mirror. Vendor access, licensing,
+CPU and repository availability still apply; a listed profile does not certify
+every vendor/host combination.</p>
+<pre><code class="language-bash">sudo bash /usr/local/share/mykos/pos/pos --build-image rh9
+sudo /usr/local/sbin/mykos-image-build rh9vm --ram-mib 3072
+sudo /usr/local/sbin/mykos-image-build rh9desktopvm --ram-mib 6144
+sudo python3 /usr/local/share/mykos/pos/vm start 01234567 rh9vm --ram-mib 5120
+</code></pre>
+<p>RAM is configurable in <strong>256 MiB increments</strong>, up to <strong>65536 MiB</strong>. Server
+images default to <strong>2048 MiB</strong>, also their minimum. GNOME Desktop images default
+to <strong>4096 MiB</strong>, also their minimum. The terminal build prompts for RAM, the
+build API accepts integer <code>ram_mib</code>, and the pane&#39;s <strong>+</strong> prompts for RAM when
+creating a new EL VM instance. Without an override, new instances inherit the
+image size. Host available-memory and storage checks still apply; a large
+allowed value is not a guarantee that the host can run it. Larger RAM choices also require more free VM staging space; the preflight reports the required amount before guest allocation.
+These values specify allocated virtual hardware RAM. Linux may report less usable memory after kernel, crash-kernel and graphics reservations.</p>
+<p>New instances cold-boot their own disks with a new machine identity, allowing
+the chosen RAM to differ from the source image. An existing instance or saved
+RAM snapshot retains its recorded hardware size; starting or restoring it does
+not resize it. Create a new instance to choose another size. Intentional VM
+snapshots save <strong>RAM, device state and matching guest disks</strong>, then resume the
+source. Restore returns to that saved running state, including its RAM size.
+A short guest pause may be needed to complete a busy capture. These semantics
+are separate from native Linux filesystem/CRIU snapshots.</p>
+<p>Use the normal guest account at serial or graphical login; root is locked and
+there is no automatic root desktop. Generated build credentials are stored in
+the protected host-local build credential file and are not included in public
+source or release notes. GNOME and Server profiles may coexist. Host dependencies
+include <code>guestfs-tools</code>, <code>libguestfs</code> and <code>qemu-img</code>; builders use isolated disks
+and never mount a host block device as the guest root.
+The MYKOS RPM declares these dependencies. For an installation made directly from source, install them before the first EL VM build:</p>
+<pre><code class="language-bash">sudo dnf install guestfs-tools libguestfs qemu-img
+</code></pre>
+<h2 id="fedora-gnome-desktop-vms">Fedora GNOME desktop VMs</h2>
+<p>Use <code>fedora43vm</code> or <code>fedora44vm</code> for a GNOME desktop with X11 applications
+through Xwayland. These are separate KVM VM choices: existing native <code>fedora43</code>
+and <code>fedora44</code> images, kickstarts and instances remain unchanged.</p>
+<pre><code class="language-bash">sudo /usr/share/mykos/pos/vm build fedora43vm
+sudo /usr/share/mykos/pos/vm build fedora44vm
+</code></pre>
+<p>Run only the version you need. The builder downloads the matching official
+<a href="https://fedoraproject.org/cloud/download/">Fedora Cloud Generic disk</a>, checks its
+SHA256 against Fedora&#39;s checksum file over HTTPS, and installs explicit GNOME,
+GDM, Xwayland and QEMU guest-agent packages without weak dependencies. A private
+NoCloud seed provisions the account and 12 GiB swap. The VM uses its image-selected RAM (2 GiB by default),
+2 vCPUs, standard 2D VGA and a 64 GiB sparse disk; no host GPU is required.
+Installation-only seed media is detached before
+capturing the startup state.</p>
+<p>The Fedora pane lists both native and desktop VM choices. On a desktop VM,
+<strong>Console</strong> opens the authenticated browser graphical console at Fedora&#39;s login
+screen. Use the image account credentials kept in the root-only
+<code>/var/lib/mykos/image-builds/fedora43vm/credentials.json</code> (or <code>fedora44vm</code>). The
+separate guest terminal uses a normal login prompt. An idle graphical console
+may be blank or locked: wake it and unlock the account; the saved applications
+remain in the session. Root login remains locked,
+and the provisioner does not enable automatic desktop or serial login.</p>
+<p>Desktop snapshots use QEMU RAM/device state paired with the matching disks,
+including separate snapshot previews. Running GNOME inside a native container
+cannot reliably pass the current CRIU profile, which is why the GNOME choice is
+a VM. Native Fedora&#39;s existing shell, VPN and snapshot paths are unchanged.
+The Ubuntu-specific direct guest VPN setup is not enabled for Fedora desktop
+VMs.</p>
+<h2 id="ubuntu-provisioning">Ubuntu provisioning</h2>
+<p>Ubuntu uses Canonical live-server media with autoinstall and installs the
+minimal desktop on its first installed boot, avoiding installer-chroot Snap
+setup failures. This supports 20.04, 22.04 and 24.04 consistently. Provisioning
+includes the direct <code>su - root</code> serial console, swap, Libreswan and QEMU guest
+agent. The ISO checksum is checked against Canonical&#39;s SHA256SUMS before use.</p>
+<h2 id="windows-provisioning">Windows provisioning</h2>
+<p>Windows uses the official version-specific Dockur XML asset, with MYKOS account
+settings, through its normal Autounattend.xml/media-generation pipeline.
+Driver, OEM and first-logon hooks are retained. QEMU Guest Agent is extracted
+from the <code>virtio-win</code> data RPM available in the configured RHEL repositories,
+after verifying its signature against the host RPM key database. The data RPM
+is downloaded but never installed on the host. Guest-side hashes bind the staged
+installer to that authenticated payload; there is no unsigned-download fallback. A complex Administrator
+password and non-expired local account prevent mandatory password-change
+screens. Current unattended builds support Windows 10/11/8.1 and Server
+2016/2019/2022/2025. Older Windows releases retain their legacy creation path;
+XML is not the setup format for Windows 98/ME/2000/XP.</p>
+<h2 id="macos-provisioning">macOS provisioning</h2>
+<p>macOS uses Apple&#39;s <code>startosinstall</code> from Recovery with a pinned MIT-licensed
+Dockur bootstrap (see <code>pos/install/macos/UPSTREAM</code> and <code>LICENSE</code>). Account
+packages are generated privately for each build. The bootstrap is passed through
+<code>startosinstall --installpackage</code>, so setup suppression and first-boot files are
+applied after Apple creates the final system/data volumes. A scoped, expiring completion
+token reports that the installed OS has reached WindowServer after account
+setup and again after the clean boot before capture. The one-use build daemon
+removes itself; this token grants no administrative API access. The configured
+HTTPS public origin must be reachable from the guest. For a private CA or
+self-signed endpoint, place the trusted PEM certificate in
+<code>/etc/mykos/image-build-ca.pem</code> (root-owned, not group/world writable). The guest
+uses it for certificate and hostname verification; TLS verification stays enabled.</p>
+<h2 id="images-containers-and-snapshots">Images containers and snapshots</h2>
+<p><a href="diagrams/image-lifecycle.svg" title="Open full-size diagram"><img src="diagrams/image-lifecycle.svg" alt="A generic base becomes a prepared image, which starts a private container. An intentional snapshot captures the container while it remains running."></a><a href="diagrams/image-lifecycle.svg">Open full-size diagram</a></p>
+<p><a href="diagrams/image-lifecycle.mmd">Editable Mermaid source</a></p>
+<h2 id="api">API</h2>
+<p>For supported unattended VM selections, use an admin API key for <code>PUT /mykos/api/v2/images/OS/build</code> with optional
+<code>username</code>, <code>password</code>, <code>replace</code> and <code>ram_mib</code> JSON fields. The request starts the build
+in <code>mykos-image-build@OS.service</code>. Read progress with an API key at
+<code>GET /mykos/api/v2/images/OS/build</code> or from the command:</p>
+<pre><code class="language-bash">sudo /usr/local/sbin/mykos-image-build OS --status
+sudo journalctl -u mykos-image-build@OS.service --no-pager
+</code></pre>
+<p>This VM build endpoint is not the native EL/OCI image builder and is not the
+interactive Android/older-Windows installation workflow.</p>
+<p>Image build workers are included in maintenance checks and explicit Purge.
+RPM upgrades do not start builds, remove stored images, or restart guests.</p>
+<h2 id="sql-server-on-native-linux">SQL Server on native Linux</h2>
+<p>Operator kickstarts such as <code>pos/ks/mssql2022.ks</code> use the existing native
+Linux image build and commit workflow in the text menu. The Microsoft SQL
+Server pane recognizes <code>mssql2022</code> and <code>mssql2025</code>, showing only available
+images by default. The pane uses native Linux lifecycle, root console and
+snapshot operations; it does not create a Windows VM. SQL product versions
+come from the image name, without probing the running guest. The show-all
+leaf includes disabled choices and sample rows when no SQL images exist.</p>
+<h2 id="retrying-a-failed-image-commit">Retrying a failed image commit</h2>
+<p>If saving or committing an image fails after its disk/RAM capture completes,
+MYKOS retains the matching capture and the existing installed builder. Resolve
+the reported storage or Podman error, then repeat the same image build command.
+The retry continues the saved commit without reinstalling, rebooting the guest,
+or capturing its memory again. A previous prepared image remains available
+until the replacement commit succeeds. Do not use <code>--replace</code> for this retry.</p>
+<p>The capture and embedded installed-disk archive need sufficient free space on
+their respective filesystems. Check both the MYKOS VM storage and Podman image
+storage when diagnosing an out-of-space error. Changing Podman storage is a
+separate operator task; an RPM update does not move existing images or disks.</p>
+<h2 id="rocky-linux-and-almalinux-native-images">Rocky Linux and AlmaLinux native images</h2>
+<p>The text menu accepts <code>rocky8</code>, <code>rocky9</code>, <code>rocky10</code>, <code>alma8</code>, <code>alma9</code>, and
+<code>alma10</code>. These use the same kickstart → livemedia-creator rootfs → Podman
+build/commit → running generic base workflow as RedHat. Recipes live in
+<code>pos/ks/OS.ks</code>; each EL vendor recipe derives from the corresponding operator
+<code>rh8.ks</code>, <code>rh9.ks</code>, or <code>rh10.ks</code>, preserving its package list and post-install
+customizations. The original RedHat kickstarts remain unchanged. Use an
+Anaconda/Lorax build environment that accepts the prepared kickstart. All native
+Linux selections run on a supported RHEL 9 or RHEL 10 MYKOS host; guest/image
+versions are separate from host support. Temporary build copies adapt timesource and
+weak-dependency option spellings to the installed parser; saved kickstarts stay
+unchanged. Actual installer and repository compatibility is checked during the build.</p>
+<p>Rocky sources BaseOS and AppStream directly from
+<code>https://dl.rockylinux.org/pub/rocky/MAJOR/REPOSITORY/x86_64/os/</code>.
+AlmaLinux uses its published installation trees at
+<code>https://repo.almalinux.org/almalinux/MAJOR/REPOSITORY/x86_64/kickstart/</code>.
+Vendor release packages, repository definitions, and signing keys remain in the
+installed filesystem. These recipes do not use the private RHEL mirror or
+download its update script. No Pipework/eth1/DHCP-client dependency is added.</p>
+<p>Once built, separate Rocky Linux and AlmaLinux panes appear. They support the
+same native Linux lifecycle, root terminal, VPN and snapshot actions. The
+show-all leaf supplies disabled 8/9/10 choices and sample rows when no image
+is available. The staging API advertises the same OS identifiers; snapshot OS
+identity and full minor versions come from image metadata, without guest probes.</p>
+<p>Oracle Linux uses <code>oracle8</code>, <code>oracle9</code>, and <code>oracle10</code>, from Oracle&#39;s public
+<code>https://yum.oracle.com/repo/OracleLinux/OLMAJOR/baseos/latest/x86_64/</code> and
+<code>.../OLMAJOR/appstream/x86_64/</code> repositories. Kernel and UEK packages are
+excluded: native containers share the host kernel.</p>
+<p>CentOS uses <code>centos8</code>, <code>centos9</code>, and <code>centos10</code>, meaning CentOS <strong>Stream</strong>. Stream 9 and 10 use
+<code>https://mirror.stream.centos.org/MAJOR-stream/{BaseOS,AppStream}/x86_64/os/</code>.
+Stream 8 uses the archived official BaseOS/AppStream trees at
+<code>https://vault.centos.org/8-stream/</code>, including saved runtime repo definitions
+with RPM signature checks enabled. This archive receives no further updates.
+CentOS Linux is not included. Fedora uses
+<code>fedora43</code> and <code>fedora44</code>, the two newest stable releases in the official
+release feed when added. The beta release is excluded. Its Everything install
+tree and matching updates repository come from <code>https://dl.fedoraproject.org/</code>.
+Fedora kickstarts are prepared and validated with the installed local parser, without requiring a Fedora host. The existing Anaconda/Lorax build performs the actual repository/package compatibility checks.</p>
+<p>RedHat&#39;s <code>updateos</code> script is downloaded and syntax-checked on the build host,
+then copied into the image with executable permissions. Minimal kickstarts do
+not need a guest <code>curl</code> package for this step. Download or validation failures
+stop before Podman builds the image.</p>
+<p>In the text menu, choose <code>c</code>, then enter <code>all</code> to build the 16 EL images
+sequentially: RedHat 7–10 and Rocky Linux, AlmaLinux, Oracle Linux and CentOS
+Stream 8–10. Existing local images are reused. A failed build stops the batch
+before another installer starts; completed images remain available. Correct the
+reported error and clear any failed installer workspace before retrying <code>all</code>.
+Fedora, SQL Server and desktop VM images remain individual selections.
+Image installation runs at nice +1 (slightly below normal CPU priority); the menu and regular containers retain their
+normal priority. VM image builders reset their build-priority setting for regular
+instances.</p>
+<h3 id="update-an-existing-image">Update an existing image</h3>
+<p>Administrators can use <strong>Connect to running base image</strong> on a prepared image row.
+This connects to the generic base itself: <code>su - root</code> for native Linux, the direct
+Ubuntu guest serial terminal, PowerShell for Windows, or the macOS SSH shell.
+The base must be running; connecting does not create an instance or restart it.</p>
+<p>After making changes, keep the console connected and select <strong>f. Capture image</strong>
+in a separate text-menu session, enter the image OS, and confirm its exact name.
+Wait for capture to finish before logging out or closing the console. Native Linux commits
+the base filesystem with a brief pause and leaves it running. VM images refresh
+their paired disk/RAM startup capture, commit the installed disk, and restart the
+generic base from the saved state. Existing ID-specific containers and intentional
+snapshots retain their original state. Capture native images after package updates
+have completed; external mounted data is not part of a Podman filesystem commit.</p>
+<h3 id="base-console-sessions">Base console sessions</h3>
+<p>Base-image logins guard common shutdown and reboot commands. These are session
+safeguards against accidental power actions, not a security sandbox for an
+administrator with root access. Regular ID-specific console sessions are unchanged.
+Only one base-image console can be open for an OS at a time.</p>
+<p><strong>Capture changes before logging out or closing the console.</strong> The server queues
+a reset when the console disconnects, including browser-window closure. Reset
+recreates only the generic base from its latest captured image and, for VMs, the
+matching saved disks/RAM. It never commits uncaptured edits. Capture is serialized
+with reset, so a completed capture becomes the reset source. Existing ID-specific
+containers, intentional snapshots and OS images are preserved. Reset failures
+appear on the image row and can be retried using <strong>Reset base to captured image</strong>.</p>
+<h2 id="lifecycle-checks-and-recovery">Lifecycle checks and recovery</h2>
+<p>An <strong>image</strong> is the reusable installed OS plus startup device/memory state where
+needed. A <strong>container</strong> is an ID-specific instance with its own IP/hostname and
+private writable state. A <strong>snapshot</strong> deliberately captures live instance state
+and leaves that instance running. Automatic startup captures are required runtime
+artifacts, separate from intentional snapshots; do not prune intentional snapshots
+as though they were temporary build files.</p>
+<p>Stop/start of an existing container preserves its existing writable filesystem;
+it does not refresh it from a newly captured image. To use a changed image for a
+new instance, preserve customer data first and deliberately recreate the intended
+instance. Never delete/recreate a customer container merely to test documentation.
+A snapshot restore is an explicit state-changing operation; inspect the source ID,
+OS, capture and storage requirements before confirmation.</p>
+<p>In release146, the base resolver requires the exact generic base to be running and
+unpaused with the expected labels/image. A failed or busy base console is not a
+reason to replace an image or an ID-specific instance. Inspect the image job and
+helper errors first. Capture failures preserve the previous captured image; resolve
+the reported error and retry the intended operation. Disconnect reset failures
+remain visible on the image row and can be retried explicitly. Root-console power
+guards are accidental-operation safeguards, not an authorization boundary.</p>
+<p>Generated native build copies add <code>-linux-firmware</code>, <code>-*-firmware</code> and
+<code>-microcode_ctl</code> exclusions and add <code>--exclude-prefix=/run/nologin</code> and
+<code>--exclude-prefix=/var/run/nologin</code> to boot tmpfiles commands. Native containers share the host kernel and
+must not perform hardware firmware updates or leave root console logins blocked.
+These edits apply to generated copies in <code>pos/prepare_ks.py</code>; retain the operator&#39;s
+original kickstarts, including local repository and application fixes.</p>
+<h3 id="native-build-workspace-ownership">Native build workspace ownership</h3>
+<p>Native image creation holds a single admission lock through rootfs installation,
+Podman build, base startup and final commit. A second native build exits with a
+busy message before modifying a kickstart or archive. Each job uses its own
+private generated kickstart, rootfs output and Docker context; original source
+kickstarts are not edited. The owned job workspace is removed on success, failure
+or interruption. Installer diagnostics remain in the printed diagnostic location.</p>
+<h2 id="select-image-and-instance-ram">Select image and instance RAM</h2>
+<p>EL Server/Desktop builds and new instances support custom RAM in 256 MiB increments; see <a href="#el-server-and-gnome-desktop-vms">EL VM RAM settings</a> for defaults, bounds and examples. Other modern VM image commands retain runtime RAM choices of2048 (default),4096 or8192 MiB. Legacy Windows selections retain2048 for compatibility. Native Linux container builds do not use this VM prompt. The CLI equivalent is <code>sudo ./vm create mac12 --ram-mib 4096</code>; <code>build</code> accepts the same option. The chosen size is preserved through installed boot, checkpoint capture, packaged image metadata and new instances. Resuming an existing image preserves its original selection; changing it requires an explicit replacement build. Installer-only RAM allowances do not change the selected runtime size.</p>
+<p>Larger image allocations require available host RAM for the selected guest plus4 GiB of host headroom. A missing or mismatched RAM checkpoint is rejected rather than resumed at another size.</p>
+<h2 id="legacy-enterprise-linux-guests">Legacy Enterprise Linux guests</h2>
+<p>Final x86_64 EL6/EL7 native userspaces are available through explicit image
+selections: <code>rh6</code> (RHEL 6.10), <code>centos6</code> (6.10), <code>centos7</code> (7.9.2009),
+<code>oracle6</code>/<code>oracle7</code> (6.10/7.9), <code>scientific6</code>/<code>scientific7</code> (6.10/7.9), and
+<code>springdale6</code>/<code>springdale7</code> (6.10/7.9). <code>rh7</code> builds final RHEL7.9 through the same signed-package worker.
+AlmaLinux and Rocky Linux do not have EL6/EL7 releases.</p>
+<p>Use the normal Create image menu and select one OS explicitly. The newly added
+legacy selections are excluded from the bulk image build; the existing <code>rh7</code>
+selection remains in that batch. The bounded worker installs signed RPMs
+from the selected distribution with pinned public signing keys and verified
+HTTPS. RHEL builds require the builder host&#39;s valid existing entitlement; its
+certificates and private keys are mounted read-only into the disposable worker
+and are never copied into the guest. Guests use locked root passwords and
+create their own SSH host keys at startup.</p>
+<p>These are native userspaces sharing the MYKOS host kernel, not historical
+vendor-kernel virtual machines. EL6 uses its vendor Upstart with a container
+startup profile: SSH, unique host keys and optional <code>/etc/rc.d/rc.local</code>;
+hardware/network boot jobs are retained inactive under
+<code>/usr/share/mykos/legacy-init.disabled</code>. Podman owns devices and networking.
+Custom Upstart jobs can be added under <code>/etc/init</code>; traditional services can be
+managed with <code>service</code>. EL7 uses the existing isolated systemd/cgroup
+compatibility profile. Legacy selections are labeled in the dashboard.</p>
+<p>MYKOS host installation remains supported on EL9/EL10 only. These legacy guest
+selections do not extend vendor security maintenance. Guest VPN and application
+backup compatibility must be qualified separately; adding an archived
+userspace does not imply those integrations support it.</p>
+<h2 id="legacy-repository-mirrors">Legacy repository mirrors</h2>
+<p>Run <code>repo/bin/sync_repos 6</code> for the entitled RHEL6 server, optional and extras
+repositories. Explicit clone selections are accepted, for example
+<code>repo/bin/sync_repos centos6</code>, <code>oracle7</code>, <code>scientific6</code> or <code>springdale7</code>.
+The no-argument default remains RHEL7 through RHEL10. Legacy syncs use the same
+shared sync/delete lock, bounded low-priority workers, signature and complete
+metadata/package checksum validation, immutable old package URLs and atomic
+per-repository publication. A failed component is not published.</p>
+<p>All legacy mirrors are LAN-only, including direct <code>/repos/</code> aliases. Only the
+MYKOS EL9/EL10 host-package trees are public; <code>updateos</code> remains LAN-only.
+Mirror publication on the maintained hosts goes to production&#39;s
+<code>/home/mykos-repositories</code> via its trusted <code>/var/www/html</code> alias.</p>
+<p>EL6 native userspace requires an x86_64 host kernel with legacy vsyscall emulation. An explicit <code>vsyscall=none</code> host is rejected without changing kernel settings; incompatible guest startup also fails the build before an image is accepted.</p>
+<p>EL7 memory captures require background programs to be managed by guest systemd.
+Use a service unit or <code>systemd-run</code> for long-lived programs, and close exec
+terminals before capture. A process outside the instance&#39;s private legacy
+cgroup is rejected before capture; MYKOS leaves the container running and does
+not move the process or change host cgroup settings.</p>
+<h2 id="native-build-troubleshooting">Native build troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check or next step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A newly added image is absent from a selector</td>
+<td>Build that exact native identifier first; refresh inventory after it finishes. Pane + starts an instance, not an installer.</td>
+</tr>
+<tr>
+<td>An old CentOS6 build is missing from Jobs</td>
+<td>Tracking does not backfill pre-update native attempts. Reopen an old POS terminal after upgrade and distinguish observed VM status from recorded native attempts.</td>
+</tr>
+<tr>
+<td>An older builder reports <code>hashlib.file_digest</code> missing</td>
+<td>The current legacy builder uses bounded streaming SHA256 compatible with console Python3.9. Verify/update the installed MYKOS builder rather than editing vendor RPM/signature checks or guessing that the image completed.</td>
+</tr>
+<tr>
+<td>Vendor RPM, HTTPS or repository metadata fails</td>
+<td>Keep signature and TLS verification enabled. Check the selected final-release archive or RHEL entitlement, inspect the reported failure, and retry explicitly after repair.</td>
+</tr>
+<tr>
+<td>EL6 fails a legacy ABI check</td>
+<td>Review the x86_64 host kernel&#39;s vsyscall capability. MYKOS does not change host kernel settings to force an old userspace to run.</td>
+</tr>
+<tr>
+<td>EL7 capture rejects a background process</td>
+<td>Use guest systemd ownership for long-lived services and close exec terminals; do not move host processes/cgroups as a shortcut.</td>
+</tr>
+</tbody></table>
+<p>An Installing row or imported image tag alone is not proof of a usable prepared
+instance. Verify the actual image result and guest workflow on dev, and clean only
+the disposable resources created by that check. The <a href="VALIDATION.html">validation record</a>
+distinguishes earlier live qualifications from this documentation-only review.</p>
+<footer><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
+<span>MYKOS documentation · <a href="mailto:mgreen@myk.sh">mgreen@myk.sh</a></span></footer></main></html>

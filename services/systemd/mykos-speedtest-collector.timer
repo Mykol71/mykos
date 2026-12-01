@@ -1,0 +1,11 @@
+[Unit]
+Description=Measure MYKOS host internet speed twice daily
+
+[Timer]
+OnCalendar=*-*-* 00,12:00:00 America/Chicago
+Persistent=false
+AccuracySec=1s
+Unit=mykos-speedtest-collector.service
+
+[Install]
+WantedBy=timers.target

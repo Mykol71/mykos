@@ -1,0 +1,294 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signed RHEL 9 and RHEL 10 host packages</title><style>:root{color-scheme:only light;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203046;background:#f5f7fa;font-size:16px;line-height:1.65}body{margin:0;background:#f5f7fa;color:#203046}header{background:#edf3f8;color:#17324d;border-bottom:1px solid #dce3eb;padding:15px max(24px,calc((100vw - 1000px)/2));font-size:14px;letter-spacing:.04em}main{box-sizing:border-box;max-width:1080px;margin:28px auto;padding:36px 44px;background:#fff;border:1px solid #e0e5eb;border-radius:8px}h1,h2,h3{line-height:1.25;color:#162c43}h1{font-size:32px;margin:0 0 22px}h2{font-size:23px;margin:38px 0 16px;border-bottom:1px solid #e1e7ee;padding-bottom:10px}h3{font-size:19px;margin-top:28px}p{margin:15px 0}a{color:#075dab;text-decoration:none}a:hover{text-decoration:underline}table{border-collapse:collapse;width:100%;font-size:14px;margin:22px 0;display:block;overflow:auto}th{background:#edf3f8;text-align:left}th,td{border:1px solid #dce3eb;padding:10px 12px;vertical-align:top;min-width:130px}tr:nth-child(even){background:#fafbfd}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#f0f3f6;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{background:#f2f5f8;border:1px solid #dce4ec;padding:18px;overflow:auto;border-radius:5px;line-height:1.5}pre code{background:none;padding:0;white-space:pre;overflow-wrap:normal}blockquote{border-left:4px solid #789ab9;margin:22px 0;padding:1px 20px;background:#f4f8fc;color:#42566b}img{display:block;max-width:100%;height:auto;margin:24px auto}li{margin:5px 0}footer{font-size:13px;color:#576b80;padding-top:24px;margin-top:32px;border-top:1px solid #e1e7ee}@media(max-width:700px){main{margin:0;padding:24px 18px;border-radius:0}h1{font-size:27px}h2{font-size:21px}table{font-size:13px}header{padding:12px 18px}}
+header{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;row-gap:4px}.docs-brand{display:inline-flex;align-items:center;gap:9px}.docs-brand .mykos-brand-flower{display:block;width:22px;height:31px;flex:0 0 22px}
+footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{display:block;width:14px;height:20px;flex:0 0 14px}</style><header><span class="docs-brand"><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
+<span>MYKOS / DOCUMENTATION</span></span> · <a href="/mykos/">Dashboard</a> · <a href="/mykos/api/v2/docs">API</a></header><main><h1 id="signed-rhel-9-and-rhel-10-host-packages">Signed RHEL 9 and RHEL 10 host packages</h1>
+<p><a href="README.html">Documentation index</a></p>
+<p>Step-by-step starting points: <a href="PACKAGING_README.html">Packaging README</a> · <a href="TESTING_README.html">Testing README</a>.</p>
+<p><strong>First stable-release host target: RHEL 9 (x86_64). RHEL 10 packages are preview-only; fresh installation is not yet supported because its repository lacks the native <code>mykos-criu</code> dependency.</strong> RHEL 8 host support has been dropped. Guest/image support is separate: RHEL 8 guest recipes remain available.</p>
+<p><strong>Clean-install pilot status:</strong> RHEL 9 is the first qualification target. RHEL 10 candidate application RPMs are published, but a fresh install is currently blocked because the matching repository lacks the required native <code>mykos-criu</code> dependency. Do not treat staged RPM checks as fresh RHEL 10 installation certification.</p>
+<p>Each target host major has its own signed binary RPM, source RPM and repository.
+Older EL8 package archives are historical artifacts, not a supported host-installation path. Choose the repository
+matching the <strong>host</strong>, not the OS you want to run inside a guest.</p>
+<h2 id="install-from-the-matching-repository">Install from the matching repository</h2>
+<table>
+<thead>
+<tr>
+<th>Host</th>
+<th>Repository configuration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RHEL 9</td>
+<td><a href="https://myk.sh/repos/mykos-1.5-for-x86_64-el9/mykos-el9.repo">Download RHEL 9 repository configuration</a></td>
+</tr>
+<tr>
+<td>RHEL 10</td>
+<td><a href="https://myk.sh/repos/mykos-1.5-for-x86_64-el10/mykos-el10.repo">Download RHEL 10 repository configuration</a></td>
+</tr>
+</tbody></table>
+<p>For example, on RHEL 9:</p>
+<pre><code class="language-bash">sudo curl -fsSL https://myk.sh/repos/mykos-1.5-for-x86_64-el9/mykos-el9.repo -o /etc/yum.repos.d/mykos-el9.repo
+sudo dnf install mykos
+rpm -q mykos
+sudo systemctl status mykos-firstboot.service --no-pager
+</code></pre>
+<p>On RHEL 10, use <code>el10</code> in both the URL and destination filename. Keep
+<code>gpgcheck=1</code>; confirm the signing fingerprint before accepting an imported key:
+<code>BC14191DE284100A246DD552F4384FD1AD974308</code>. The repository supplies
+<code>RPM-GPG-KEY-MYKOS</code>. Source and binary RPMs are signed; checksums describe the
+signed files. Repository-metadata signing is not asserted by <code>gpgcheck=1</code>.</p>
+<p>Fresh installation queues <code>mykos-firstboot.service</code> after the RPM transaction.
+It configures Apache IP access and the application, checks application readiness,
+then prints <code>MYKOS is running: http://SERVER_IP/mykos/</code>. Check the service journal
+if the terminal returns before firstboot finishes. It creates no guest, browser
+password or API key. Existing configured deployments skip automatic firstboot.
+Create the first browser administrator with:</p>
+<pre><code class="language-bash">sudo /usr/local/sbin/mykos-users create NAME --role admin
+</code></pre>
+<p>RHEL BaseOS/AppStream access and a Python package source are needed. EL9 uses
+Python 3.11 (<code>python3.11</code> and <code>python3.11-pip</code>); EL10 uses distribution <code>python3</code>
+and <code>python3-pip</code>. The package has distinct host
+release requirements. KVM checks open <code>/dev/kvm</code> and create an empty VM without
+starting a guest; unavailable KVM produces a warning and retains native Linux use.
+See <a href="DESKTOPS.html">desktop prerequisites</a> before attempting VM lifecycle operations.</p>
+<h2 id="default-http-and-optional-https">Default HTTP and optional HTTPS</h2>
+<p>Default access is <code>http://SERVER_IP/mykos/</code>; it needs no domain or Certbot.
+Domain virtual hosts and Certbot are configured only by explicit opt-in:</p>
+<pre><code class="language-bash">sudo mykos-setup --configure-https
+# Or choose the domain and ACME account email explicitly:
+sudo mykos-setup --configure-https --domain example.com --email admin@example.com
+</code></pre>
+<p>Public DNS and incoming TCP 80/443 must be ready for that domain. The URL is
+printed only after app readiness. <code>--public-origin</code> alone configures the app&#39;s
+origin; it does not request a certificate or provision a domain virtual host.
+See <a href="BOOTSTRAP.html">bootstrap details and renewal/removal behavior</a>.</p>
+<h2 id="upgrade-and-verify">Upgrade and verify</h2>
+<p>Back up deployment settings and identity data according to
+<a href="INSTALL_SERVICES.html#file-snapshots-backup-and-restore">installation recovery</a>,
+and back up guest disks and customer backup data separately. Then:</p>
+<pre><code class="language-bash">sudo dnf upgrade mykos
+sudo mykos-setup --enable
+sudo python3.11 /usr/share/mykos/bin/mykos-install verify
+# On RHEL 10, use python3 for this verification command.
+rpm -q mykos
+</code></pre>
+<p>The RPM transaction checks an existing dashboard&#39;s Python environment before
+firstboot handling. After a RHEL 8 to RHEL 9 Leapp upgrade, an inherited Python
+3.9 environment is rebuilt with EL9&#39;s Python 3.11 and the packaged pinned
+requirements. EL10 uses its distribution Python. The check also requires the
+TLS partial-chain support used for pinned peer certificates and password hashing
+support. A compatible environment is left running unchanged.</p>
+<p>Only the web runtime is migrated. Existing origins, certificates, firewall rules,
+accounts, private notes, peer configuration, guests and service enablement remain
+unchanged. A running web service is briefly stopped for a required migration;
+a stopped service stays stopped. A failed dependency install or web startup
+restores the previous runtime and reports an RPM scriptlet error. Migration
+requires access to the configured Python package source. Fresh installations
+continue through the normal firstboot setup.</p>
+<p>Peer VPN checks accept active IPsec include patterns covering their exact
+connection/secrets files, including an existing <code>mykos-*.secrets</code> include. They
+do not broaden operator VPN include scopes.</p>
+<p><code>mykos-setup</code> uses the installed interpreter, pinned Python dependencies and
+existing settings. Rerun it after an upgrade to snapshot/configure deployed files
+and restart the MYKOS services. It does not select a VPN gateway or create images.
+Use the existing public origin; do not replace a working domain with an example.
+If verify reports local edits, reconcile them rather than overwriting them.
+Kickstarts use <code>%config(noreplace)</code>; review <code>.rpmnew</code> alongside operator files.</p>
+<p>The package owns code under <code>/usr/share/mykos</code>; setup deploys runtime sources and
+helpers under <code>/usr/local/share/mykos</code>, <code>/usr/local/sbin</code> and <code>/opt/mykos-web</code>.
+Configuration, identities, inventory, VM disks, intentional snapshots and saved
+VPNs are runtime state, outside the RPM payload. Updates preserve existing guests
+and do not migrate older networking automatically. New guests use the configured
+private bridge; old pipework/macvlan instances need a separately planned migration.</p>
+<h2 id="install-a-downloaded-signed-rpm">Install a downloaded signed RPM</h2>
+<p>Historical EL9 filename example (release146); substitute the current signed
+release filename after downloading the RPM and public key
+from the matching trusted repository and verifying the key fingerprint:</p>
+<pre><code class="language-bash">sudo rpm --import ./RPM-GPG-KEY-MYKOS
+rpm -Kv ./mykos-1.5.20261024-146.el9.noarch.rpm
+sudo dnf --setopt=localpkg_gpgcheck=1 install ./mykos-1.5.20261024-146.el9.noarch.rpm
+</code></pre>
+<p>On RHEL 10, use the matching <code>.el10</code> filename. A checksum alone does
+not authenticate the signer. Do not disable signature checks to bypass a failure.</p>
+<h2 id="build-and-repository-maintenance">Build and repository maintenance</h2>
+<p>Build from the released source, excluding runtime identities/disks and unpublished
+work. With the target&#39;s build prerequisites installed:</p>
+<pre><code class="language-bash">python3 bin/mykos-package --output /tmp/mykos-1.5.20261024.tar.gz
+mkdir -p ~/rpmbuild/{SOURCES,SPECS}
+cp /tmp/mykos-1.5.20261024.tar.gz ~/rpmbuild/SOURCES/
+cp packaging/rpm/mykos.spec ~/rpmbuild/SPECS/
+rpmbuild -ba --define &#39;mykos_target_el 9&#39; --define &#39;dist .el9&#39; ~/rpmbuild/SPECS/mykos.spec
+</code></pre>
+<p>Use the appropriate target major and approved signing workflow. A local build is
+not automatically signed or published. Signing keys are maintained outside source
+and packages. Keep MYKOS repositories separate from synchronized Red Hat mirrors;
+refresh only the intended custom repository&#39;s metadata after approved publication.
+Never add arbitrary RPMs to a mirrored upstream tree whose metadata omits them.</p>
+<h2 id="managed-repositories-and-host-local-protection">Managed repositories and host-local protection</h2>
+<p>Repository names are not limited to OS vendor prefixes. A direct child of the
+configured repository root must have a safe name and a regular
+<code>repodata/repomd.xml</code>; symlink trees and unrelated website directories remain
+unmanaged. Custom RPM trees such as <code>epel-9</code> can be listed and explicitly deleted
+with the existing confirmation and sync locks.</p>
+<p>Additional trees can be excluded from management in root-owned
+<code>/etc/mykos/repository-policy.json</code> (mode <code>0600</code>):</p>
+<pre><code class="language-json">{&quot;protected&quot;:[&quot;private-vault&quot;]}
+</code></pre>
+<p>The RPM pre-install step preserves literal name-denial rules from the installed
+helper before payload replacement. The source installer performs the same import
+before replacing helpers. It parses the old Python syntax as data and never runs
+that old helper. Existing operator policy is validated and preserved verbatim.
+New installations start with an empty additional-protection list; built-in
+administrative-directory and read-only-tree protections still apply. Invalid or
+writable policy files block management instead of weakening protection. If an
+older local build no longer contains its original protection rules, set the
+required host-local list before upgrading; removed rules cannot be inferred.</p>
+<p>This policy controls MYKOS management, not Apache download access. Repository
+network access remains separately configured. No host-local policy values are
+embedded in the public source archive or default RPM payload.</p>
+<h2 id="validation-scope">Validation scope</h2>
+<p>Release package/application/login checks on fresh RH9 and RH10 used isolated RHEL
+UBI init systems with repositories available. These checks cover installation,
+IP-first setup and authenticated HTTP sessions, not full bare-metal virtualization,
+physical NIC routing, CRIU compatibility or VM lifecycle validation. The user&#39;s
+vanilla RH9 server testing remains independent. See <a href="VALIDATION.html">validation record</a>.</p>
+<h2 id="repository-visibility-and-production-storage">Repository visibility and production storage</h2>
+<p>The current deployment serves repository files directly from production
+(<code>prod.myk.sh</code>, LAN <code>192.168.222.80</code>), under <code>/home/mykos-repositories</code>.
+The trusted <code>/home/html</code> and <code>/var/www/html</code> aliases point to that same storage.
+Publish new accepted MYKOS releases there; the former repository server is no
+longer the publication destination.</p>
+<p>Public download trees are limited to:</p>
+<ul>
+<li><a href="https://myk.sh/repos/mykos-1.5-for-x86_64-el9/">MYKOS EL9</a></li>
+<li><a href="https://myk.sh/repos/mykos-1.5-for-x86_64-el10/">MYKOS EL10</a></li>
+</ul>
+<p><code>updateos</code> is LAN-only, along with the RHEL mirrors and other private trees.
+The only public repositories are MYKOS EL9 and MYKOS EL10.</p>
+<p>The same policy applies to the legacy <code>mykol.com</code> hostname and the
+<a href="https://myk.sh/repos/">production repository listing</a>. RHEL mirrors, historical
+EL8 MYKOS packages, internal repositories and the inventory endpoint remain local/LAN
+only. The repository root page lists the three public trees. Serving historical
+EL8 files on the LAN does not restore EL8 MYKOS host support.</p>
+<p>LAN repository clients resolve <code>repo.myk.sh</code> to <code>192.168.222.80</code>, keeping trusted
+HTTPS hostname verification while avoiding a public-address hairpin. Known
+production, dev and legacy-server clients use this mapping. Existing HTTP clients
+using the old server&#39;s <code>192.168.222.5</code> address receive a compatibility redirect to
+production&#39;s LAN IP; old repository data is preserved for rollback. Do not send
+new publication jobs to the old host.</p>
+<p>Production collects its own repository inventory. Dev reads production&#39;s
+LAN-only inventory endpoint. The old inventory timer is disabled. Package
+checks, metadata reads and repository cutover do not require guest/image builds,
+a web application restart, a physical NIC move or changes to customer disks.</p>
+<h2 id="safely-synchronize-the-rhel-mirrors">Safely synchronize the RHEL mirrors</h2>
+<p>Run synchronization on the production repository host. It requires cgroup v2,
+root access, installed Podman, GNU <code>cp</code> with reflink-capable storage, and valid upstream
+RHEL entitlements. Workers use matching upstream definitions when available;
+missing standard RHEL 7–10 definitions are authenticated against fixed Red Hat
+CDN paths using the host entitlement certificate and CA mounted read-only.
+Production and dev use reflink-enabled XFS. Missing upstream access, keys, COW
+support or free space stops the job without publishing an incomplete repository.
+The public MYKOS-only and LAN-only <code>updateos</code> policy above is unchanged by mirror sync.</p>
+<p>Start the normal RHEL 7–10 job and follow its journal:</p>
+<pre><code class="language-bash">sudo systemctl start --no-block mykos-repo-sync.service
+sudo journalctl -fu mykos-repo-sync.service
+# Inspect the final result, including a failed/interrupted run:
+sudo systemctl show mykos-repo-sync.service -p ActiveState -p Result -p ExecMainStatus
+</code></pre>
+<p>To synchronize one major, for example RHEL 9:</p>
+<pre><code class="language-bash">sudo /usr/local/share/mykos/repo/bin/sync_repos 9
+</code></pre>
+<p>The direct command also enters the managed background slice and waits for its
+transient <code>mykos-repo-sync-cli.service</code>, collecting that unit after completion.
+Both entry points share the sync lock; the dashboard recognizes either one and
+blocks repository deletion while sync holds the lock. Explicit <code>6</code> selects
+RHEL6.10; clone keys such as <code>centos6</code>, <code>oracle7</code>, <code>scientific6</code> and <code>springdale7</code>
+select their final archived releases. These optional selections do not change
+the RHEL7–10 default. See <a href="IMAGE_BUILDS.html#legacy-repository-mirrors">legacy guest and mirror instructions</a>.
+The source toolkit&#39;s <code>repo/README.md</code> describes server alias configuration.</p>
+<p>The entire job receives one CPU of quota, a 2 GiB soft memory threshold and 3 GiB hard limit, CPU/IO weights of 10, nice value 15
+and best-effort IO priority 7. Each worker is additionally limited to one CPU,
+2 GiB RAM with no additional swap and 256 processes. Background processes have an increased OOM score so they are preferred
+for termination under memory pressure. Package-manager downloads
+use one parallel transfer and a 20 MiB/s throttle. Workers can write only private
+staging storage, not the served repository tree; normal host subscription secrets
+remain read-only. Required Red Hat RPM keys are imported inside the disposable
+worker, and reposync signature checking and TLS verification are explicitly enabled.</p>
+<p>The host verifies every referenced metadata file and package checksum before
+publication. Existing repository data is cloned using COW, never writable hard
+links; no full-copy fallback or package deletion is used. Prior immutable package
+and metadata URLs remain available for clients holding an older manifest. Each
+complete repository is switched with Linux atomic directory exchange. A failure
+in one component prevents publication of that major&#39;s staged components; already
+completed repository switches from earlier work remain valid.</p>
+<p>For a normal cancellation:</p>
+<pre><code class="language-bash">sudo systemctl stop mykos-repo-sync.service mykos-repo-sync-cli.service
+</code></pre>
+<p>The job stops only its recorded, labeled worker and removes unpublished scratch.
+A hard kill or power failure can leave a root-private <code>.mykos-sync-*</code> workspace.
+The next invocation recovers only recognized, root-owned workspaces and verifies
+worker ownership before cleanup; unknown entries are retained for inspection.
+Do not delete repository roots or shared images to clear a failed job. Worker
+images are reusable operational caches, not guest builds. A mirror sync does not
+refresh MYKOS application RPMs; publish those through the signed release workflow.</p>
+<h3 id="control-plane-removal">Control-plane removal</h3>
+<p>RPM removal uses the canonical installer stop_services action before removing
+managed files. It stops/disables the complete maintained timer/service list,
+including idle-base, snapshot-preview garbage collection and speed measurement,
+and stops matching active control-plane workers. It does not target persistent
+Podman runtime scopes or remove guest disks, images, notes or intentional snapshots.</p>
+<h3 id="repository-links-from-forwarded-dashboards">Repository links from forwarded dashboards</h3>
+<p>Repository links use the configured download server rather than the browser&#39;s incidental host or SSH tunnel port. A root-owned <code>/etc/mykos/repository-downloads.json</code> can set <code>{&quot;base_url&quot;:&quot;http://192.0.2.80/&quot;}</code> to a reachable LAN repository server (replace this documentation address with the actual server). Remote inventory clients retain their configured repository base. Otherwise the dashboard uses the configured MYKOS public origin&#39;s document root (<code>/</code>), matching a fresh bootstrap installation. Existing deployments serving repositories at <code>/repos/</code> or another path must set that exact base URL explicitly. Download configuration does not change Apache access controls: only supported MYKOS EL9/EL10 trees are public; updateos and other private repositories still require LAN access.</p>
+<h2 id="private-rpm-download-statistics">Private RPM download statistics</h2>
+<p>Administrators can open <strong>RPM stats</strong> in the Repos pane. JSON and HTML reports
+are <code>/mykos/api/web/mykos/rpm-downloads</code> and the same path plus <code>/view</code>.
+Viewer and peer-forwarded access is denied. Unconfigured hosts
+report that state explicitly. Server commands are:</p>
+<pre><code class="language-bash">sudo /usr/local/sbin/mykos-download-stats report
+sudo /usr/local/sbin/mykos-download-stats report --json
+sudo systemctl start mykos-rpm-download-stats.service
+</code></pre>
+<p>Collection is optional and only configured on the repository host. Review the
+Apache, logrotate and JSON examples in <code>repo/</code>. The configuration is root-owned
+mode0600 <code>/etc/mykos/rpm-download-stats.json</code>, with <code>format: 1</code>, public
+<code>github_repository: OWNER/REPOSITORY</code>, and <code>log_directory: /var/log/httpd/rpm-downloads</code>.
+The global Apache include requires mod_unique_id; use <code>apachectl configtest</code>
+before graceful reload. Initialize collection before enabling the logging
+include, then enable <code>mykos-rpm-download-stats.timer</code> (fifteen-minute refresh).
+The report page reloads every minute. Displayed timestamps and daily activity use
+America/Chicago (CST in winter, CDT in summer). Existing request timestamps are
+recovered from retained dedicated RPM logs without changing cumulative totals;
+any historical request whose timestamp cannot be recovered stays in a clearly
+labeled UTC section instead of being assigned an invented Central date.
+Create root-owned mode0700 <code>/var/log/httpd/rpm-downloads</code> before enabling the
+Apache include; its nested location avoids the existing top-level Apache
+logrotate wildcard. Logs use rename/create rotation with fourteen-day retention. The root-only
+statistics database is in <code>/var/lib/mykos/rpm-download-stats/</code>; the aggregate
+snapshot is root-owned and mykosweb-readable at
+<code>/opt/mykos-web/data/rpm-download-stats.json</code>. Public GitHub assets need no token;
+API failures retain last-good counters with an explicit stale status.</p>
+<p>Only public EL9/EL10 RPM GET requests are included, with direct and <code>/repos/</code>
+aliases normalized. Metadata and HEAD requests are excluded. A full-file
+response requires HTTP200, positive bytes matching Content-Length, and no
+logged connection abort. Partial/range206 responses, aborts and failures are
+separate; ranges are not stitched into full downloads. Explicitly marked
+MYKOS validation traffic is excluded. Opaque request IDs prevent duplicate
+collection through rotation/compression; inode/head checkpoints handle
+replacement and truncation. Repository history starts when enabled; general
+access logs are not backfilled because they include unmarked deployment tests.</p>
+<p>Daily dates are UTC. Byte totals include every matching response body.
+Internal/external classification uses the client address Apache observes and
+configured internal ranges; adjust trusted proxy handling where applicable.
+The example covers loopback and the two established MYKOS LAN subnets. GitHub
+RPM asset counters (including source RPMs) are shown separately, with their last
+refresh time; they include repeat and validation downloads. Neither source
+measures unique users, customers or successful installations, and the sources
+are not deduplicated. The dedicated log and report contain no client IPs,
+query strings, referrers, cookies or user-agent text. Existing access logs and
+public/LAN repository restrictions are unchanged.</p>
+<h2 id="repos-on-a-new-installation">Repos on a new installation</h2>
+<p>The Repos pane manages <strong>this server&#39;s</strong> RPM repository directories under <code>/var/www/html</code>; installing MYKOS does not copy the myk.sh mirrors, configure a Red Hat subscription, or publish private downloads. An empty pane inventory is normal until repositories are created. Only directories containing a regular <code>repodata/repomd.xml</code> are managed; unrelated website folders are neither listed nor deletable. The <code>updateos</code> directory, when present, remains a read-only LAN tree.</p>
+<p>A fresh <code>mykos-bootstrap</code> Apache site serves <code>/var/www/html</code> at the configured hostname&#39;s root. For a different virtual host or alias, set root-owned <code>/etc/mykos/repository-downloads.json</code> (mode 0600) to the reachable base, for example <code>{&quot;base_url&quot;:&quot;https://packages.example.com/repos/&quot;}</code>. This setting changes links only. Configure Apache aliases, TLS and access rules separately; never expose entitled RHEL content, updateos or private support trees publicly. No myk.sh LAN address is required.</p>
+<p>The pane&#39;s Sync action runs the installed low-priority RHEL mirror service on the local host. It requires valid local Red Hat entitlements, network access and disk capacity; follow the synchronization prerequisites above. A separately configured remote inventory stays read-only and requires the remote server&#39;s explicit URLs. MYKOS does not stop or start shared Apache from the pane: manage serving and access policy through the host&#39;s Apache configuration so the dashboard and other sites stay reachable. RPM download statistics remain opt-in and show “not configured” until configured for that installation.</p>
+<footer><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
+<span>MYKOS documentation · <a href="mailto:mgreen@myk.sh">mgreen@myk.sh</a></span></footer></main></html>

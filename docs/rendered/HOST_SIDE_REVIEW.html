@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Host-side monitoring review</title><style>:root{color-scheme:only light;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203046;background:#f5f7fa;font-size:16px;line-height:1.65}body{margin:0;background:#f5f7fa;color:#203046}header{background:#edf3f8;color:#17324d;border-bottom:1px solid #dce3eb;padding:15px max(24px,calc((100vw - 1000px)/2));font-size:14px;letter-spacing:.04em}main{box-sizing:border-box;max-width:1080px;margin:28px auto;padding:36px 44px;background:#fff;border:1px solid #e0e5eb;border-radius:8px}h1,h2,h3{line-height:1.25;color:#162c43}h1{font-size:32px;margin:0 0 22px}h2{font-size:23px;margin:38px 0 16px;border-bottom:1px solid #e1e7ee;padding-bottom:10px}h3{font-size:19px;margin-top:28px}p{margin:15px 0}a{color:#075dab;text-decoration:none}a:hover{text-decoration:underline}table{border-collapse:collapse;width:100%;font-size:14px;margin:22px 0;display:block;overflow:auto}th{background:#edf3f8;text-align:left}th,td{border:1px solid #dce3eb;padding:10px 12px;vertical-align:top;min-width:130px}tr:nth-child(even){background:#fafbfd}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#f0f3f6;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{background:#f2f5f8;border:1px solid #dce4ec;padding:18px;overflow:auto;border-radius:5px;line-height:1.5}pre code{background:none;padding:0;white-space:pre;overflow-wrap:normal}blockquote{border-left:4px solid #789ab9;margin:22px 0;padding:1px 20px;background:#f4f8fc;color:#42566b}img{display:block;max-width:100%;height:auto;margin:24px auto}li{margin:5px 0}footer{font-size:13px;color:#576b80;padding-top:24px;margin-top:32px;border-top:1px solid #e1e7ee}@media(max-width:700px){main{margin:0;padding:24px 18px;border-radius:0}h1{font-size:27px}h2{font-size:21px}table{font-size:13px}header{padding:12px 18px}}
+header{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;row-gap:4px}.docs-brand{display:inline-flex;align-items:center;gap:9px}.docs-brand .mykos-brand-flower{display:block;width:22px;height:31px;flex:0 0 22px}
+footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{display:block;width:14px;height:20px;flex:0 0 14px}</style><header><span class="docs-brand"><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
+<span>MYKOS / DOCUMENTATION</span></span> · <a href="/mykos/">Dashboard</a> · <a href="/mykos/api/v2/docs">API</a></header><main><h1 id="host-side-monitoring-review">Host-side monitoring review</h1>
+<p><a href="README.html">Documentation index</a></p>
+<p><strong>Historical review baseline.</strong> Counts, timings, network arrangements and the
+2048MiB policy below describe the earlier review, not current live inventory.
+Use <a href="IMAGE_BUILDS.html">current image choices</a>, <a href="BALLOONING.html">memory policy</a> and
+<a href="NETWORKING.html">networking</a> for current operational instructions.</p>
+<p>Reviewed collectors, web/API handlers, native/VM lifecycle, snapshots, POS menu,
+pipework, scheduled commands, backup helpers, repository synchronization, and WSL
+VPN scripts. Existing container state was inspected through host Podman metadata;
+this review did not execute diagnostic commands inside guests.</p>
+<!-- contents:start -->
+<p><strong>Contents</strong></p>
+<ul>
+<li><a href="#production-observations">Production observations</a></li>
+<li><a href="#prioritized-findings">Prioritized findings</a></li>
+<li><a href="#vpn-replacement-requires-protocol-validation">VPN replacement requires protocol validation</a></li>
+<li><a href="#calls-that-remain-intentional">Calls that remain intentional</a></li>
+<li><a href="#changes-completed-with-this-review">Changes completed with this review</a></li>
+<li><a href="#implemented-optimizations-release-51">Implemented optimizations (release 51)</a></li>
+<li><a href="#memory-and-networking-follow-up">Memory and networking follow-up</a></li>
+</ul>
+<!-- contents:end -->
+
+<h2 id="production-observations">Production observations</h2>
+<p>Five managed containers were running: one native Linux container and four desktop
+VM wrappers. Last observed basic/details/extended collector durations were about
+1.9/4.2/9.8 seconds. Those are single observed runs, not benchmark medians.</p>
+<p>Business-specific integration is provided by a separately installed local extension.</p>
+<h2 id="prioritized-findings">Prioritized findings</h2>
+<p>Business-specific integration is provided by a separately installed local extension.</p>
+<h2 id="vpn-replacement-requires-protocol-validation">VPN replacement requires protocol validation</h2>
+<p>Libreswan supports a Unix control socket and status queries selecting that socket.
+A host-side client could query the container daemon without podman exec, provided
+the installed client and daemon protocol versions are compatible and socket paths
+are resolved safely. Validate this before switching. Network-namespace XFRM state
+is useful for kernel counters, but SA counts alone are not equivalent to named
+Libreswan connection state, especially during rekeying.</p>
+<p>References:</p>
+<ul>
+<li><a href="https://libreswan.org/man/ipsec-status.8.html">https://libreswan.org/man/ipsec-status.8.html</a></li>
+<li><a href="https://libreswan.org/man/ipsec-whack.8.html">https://libreswan.org/man/ipsec-whack.8.html</a></li>
+<li><a href="https://docs.podman.io/en/v3.4.2/markdown/podman-stats.1.html">https://docs.podman.io/en/v3.4.2/markdown/podman-stats.1.html</a></li>
+<li><a href="https://www.man7.org/linux/man-pages/man1/nsenter.1.html">https://www.man7.org/linux/man-pages/man1/nsenter.1.html</a></li>
+</ul>
+<h2 id="calls-that-remain-intentional">Calls that remain intentional</h2>
+<p>Interactive root terminals, explicitly scheduled guest shell/PowerShell commands,
+and requested in-guest service/application actions need guest execution. Replacing
+those with namespace entry or chroot merely changes the mechanism. Keep them out
+of periodic polling. Image-build scripts and guest agents are separate from
+host-side monitoring.</p>
+<p>QEMU monitor access, balloon statistics, VM disk/memory capture, Podman lifecycle,
+host graphs, snapshot-file management and backup filesystem listings already use
+host interfaces. QEMU monitor access does not run a guest command. The QEMU guest
+agent executes inside Windows only for explicit scheduled PowerShell commands.</p>
+<h2 id="changes-completed-with-this-review">Changes completed with this review</h2>
+<p>Business-specific integration is provided by a separately installed local extension.</p>
+<h2 id="implemented-optimizations-release-51">Implemented optimizations (release 51)</h2>
+<p>Business-specific integration is provided by a separately installed local extension.</p>
+<p>A production shadow run on the same five managed instances measured approximately
+0.115 / 0.099 / 0.127 seconds for basic/details/extended. These are observed runs,
+not controlled benchmark medians or guaranteed latency. The native LAN IP was
+preserved and all OS families remained correctly classified.</p>
+<h2 id="memory-and-networking-follow-up">Memory and networking follow-up</h2>
+<p>Native RedHat containers share host memory rather than reserving 4 GiB. VMs use a 2048 MiB allocation through a guarded cold
+restart; old memory captures cannot be restored at a different RAM size. Guest
+pagefiles/swap can help at smaller allocations but do not themselves lower the
+QEMU allocation. The operator-selected policy is 2048 MiB for all VMs and a 12 GiB pagefile/swap target where configurable. Windows 11 is below its published supported minimum; macOS keeps kernel-managed swap.</p>
+<p>At that review, production had both a Podman bridge address and a pipework LAN address.
+Replacing pipework requires a Podman macvlan/ipvlan LAN network, appropriate IPAM,
+and host-to-container connectivity. Removing eth1 alone would remove LAN/VPN
+reachability. No live networking migration is included in this release.</p>
+<footer><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
+<span>MYKOS documentation · <a href="mailto:mgreen@myk.sh">mgreen@myk.sh</a></span></footer></main></html>

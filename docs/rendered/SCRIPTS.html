@@ -1,0 +1,235 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Operator script catalog</title><style>:root{color-scheme:only light;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203046;background:#f5f7fa;font-size:16px;line-height:1.65}body{margin:0;background:#f5f7fa;color:#203046}header{background:#edf3f8;color:#17324d;border-bottom:1px solid #dce3eb;padding:15px max(24px,calc((100vw - 1000px)/2));font-size:14px;letter-spacing:.04em}main{box-sizing:border-box;max-width:1080px;margin:28px auto;padding:36px 44px;background:#fff;border:1px solid #e0e5eb;border-radius:8px}h1,h2,h3{line-height:1.25;color:#162c43}h1{font-size:32px;margin:0 0 22px}h2{font-size:23px;margin:38px 0 16px;border-bottom:1px solid #e1e7ee;padding-bottom:10px}h3{font-size:19px;margin-top:28px}p{margin:15px 0}a{color:#075dab;text-decoration:none}a:hover{text-decoration:underline}table{border-collapse:collapse;width:100%;font-size:14px;margin:22px 0;display:block;overflow:auto}th{background:#edf3f8;text-align:left}th,td{border:1px solid #dce3eb;padding:10px 12px;vertical-align:top;min-width:130px}tr:nth-child(even){background:#fafbfd}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#f0f3f6;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{background:#f2f5f8;border:1px solid #dce4ec;padding:18px;overflow:auto;border-radius:5px;line-height:1.5}pre code{background:none;padding:0;white-space:pre;overflow-wrap:normal}blockquote{border-left:4px solid #789ab9;margin:22px 0;padding:1px 20px;background:#f4f8fc;color:#42566b}img{display:block;max-width:100%;height:auto;margin:24px auto}li{margin:5px 0}footer{font-size:13px;color:#576b80;padding-top:24px;margin-top:32px;border-top:1px solid #e1e7ee}@media(max-width:700px){main{margin:0;padding:24px 18px;border-radius:0}h1{font-size:27px}h2{font-size:21px}table{font-size:13px}header{padding:12px 18px}}
+header{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;row-gap:4px}.docs-brand{display:inline-flex;align-items:center;gap:9px}.docs-brand .mykos-brand-flower{display:block;width:22px;height:31px;flex:0 0 22px}
+footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{display:block;width:14px;height:20px;flex:0 0 14px}</style><header><span class="docs-brand"><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
+<span>MYKOS / DOCUMENTATION</span></span> · <a href="/mykos/">Dashboard</a> · <a href="/mykos/api/v2/docs">API</a></header><main><h1 id="operator-script-catalog">Operator script catalog</h1>
+<p><a href="README.html">Documentation index</a></p>
+<p>Use <code>sudo mykos</code> for the menu workflow on an installed host. Most legacy scripts are
+interactive and depend on their current working directory. The following paths are
+relative to <code>/usr/local/share/mykos</code> unless an absolute path is shown. Do not execute
+legacy administration scripts on a development desktop just to inspect their help.
+They often perform mutations immediately and have no dry-run mode.</p>
+<!-- contents:start -->
+<p><strong>Contents</strong></p>
+<ul>
+<li><a href="#global-deployment-and-service-tools">Global deployment and service tools</a></li>
+<li><a href="#menus">Menus</a></li>
+<li><a href="#backup-accounts-cd-usrlocalsharemykosback">Backup accounts (<code>cd /usr/local/share/mykos/back</code>)</a></li>
+<li><a href="#pos-containers-cd-usrlocalsharemykospos">POS containers (<code>cd /usr/local/share/mykos/pos</code>)</a></li>
+<li><a href="#repository-mirrors-cd-usrlocalsharemykosrepo">Repository mirrors (<code>cd /usr/local/share/mykos/repo</code>)</a></li>
+<li><a href="#reports-billing-and-legacy-scheduled-jobs">Reports, billing, and legacy scheduled jobs</a></li>
+<li><a href="#host-utilities">Host utilities</a><ul>
+<li><a href="#updateos">updateos</a></li>
+</ul>
+</li>
+<li><a href="#physical-memory-inventory">Physical memory inventory</a></li>
+<li><a href="#build-and-sync-job-history">Build and sync job history</a></li>
+</ul>
+<!-- contents:end -->
+
+<h2 id="global-deployment-and-service-tools">Global deployment and service tools</h2>
+<table>
+<thead>
+<tr>
+<th>Script / invocation</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bin/install install [--install-deps] [--enable]</code></td>
+<td>Install/update all maintained components; see installation guide</td>
+</tr>
+<tr>
+<td><code>bin/install verify</code></td>
+<td>Check managed files, permissions, imports, Linux unit syntax</td>
+</tr>
+<tr>
+<td><code>bin/install status</code></td>
+<td>Print manifest and managed systemd states</td>
+</tr>
+<tr>
+<td><code>bin/install backup --output FILE [--include-data]</code></td>
+<td>Snapshot managed code/settings; optionally runtime data and identities</td>
+</tr>
+<tr>
+<td><code>bin/install restore --snapshot FILE [--include-data]</code></td>
+<td>Validate and restore format-2 snapshot with another pre-change snapshot</td>
+</tr>
+<tr>
+<td><code>bin/install uninstall [--dry-run]</code></td>
+<td>Remove unchanged managed code/units, retain settings/data</td>
+</tr>
+<tr>
+<td><code>bin/install-services</code></td>
+<td>Forward to global installer; explicit format-1 bundle flags use <code>install-bundle</code></td>
+</tr>
+<tr>
+<td><code>bin/install-bundle package --output FILE [--with-data]</code></td>
+<td>Legacy deployed-host packaging; not a fresh source install</td>
+</tr>
+<tr>
+<td><code>bin/install-bundle verify --bundle FILE</code></td>
+<td>Validate legacy archive paths and file checksums</td>
+</tr>
+<tr>
+<td><code>bin/install-bundle install --bundle FILE [--with-data]</code></td>
+<td>Historical archive recovery; can replace current code</td>
+</tr>
+<tr>
+<td><code>bin/install-bundle restore --snapshot FILE [--with-data]</code></td>
+<td>Restore a format-1 pre-install snapshot</td>
+</tr>
+<tr>
+<td><code>bin/install-legacy</code></td>
+<td>Historical installer retained for reference; do not run (recursive replacement, old dependency/config handling)</td>
+</tr>
+<tr>
+<td><code>/usr/local/sbin/mykos-users</code></td>
+<td><code>create</code>, <code>passwd</code>, <code>role</code>, <code>list</code>, <code>revoke-sessions</code>, <code>delete</code>; see identity guide</td>
+</tr>
+<tr>
+<td><code>/usr/local/sbin/mykos-api-keys</code></td>
+<td><code>create LABEL read|admin</code>, <code>list</code>, <code>revoke ID</code></td>
+</tr>
+<tr>
+<td><code>/opt/mykos-web/create-admin.sh NAME</code></td>
+<td>Compatibility command to create a new browser admin</td>
+</tr>
+<tr>
+<td><code>/opt/mykos-web/manage.py users|keys ...</code></td>
+<td>Underlying manager; normally use root wrappers so files belong to <code>mykosweb</code></td>
+</tr>
+<tr>
+<td><code>/opt/mykos-web/.venv/bin/python /opt/mykos-web/monitor.py</code></td>
+<td>Legacy interactive console over snapshots; run on the installed host, not as a collector</td>
+</tr>
+</tbody></table>
+<p>All global installer actions accept <code>--root DIR</code> for isolated file staging.
+Mutating actions accept <code>--dry-run</code>; no external changes are performed by that flag.
+The old bundle utility does not have the global installer&#39;s staging-root mode.</p>
+<h2 id="menus">Menus</h2>
+<p><code>MENU</code> routes to <code>back/MENU</code>, <code>pos/pos</code>, <code>repo/MENU</code>, and <code>data/MENU</code>. Root is expected
+for operational use. <code>MENU</code> creates <code>/backups</code> if absent. <code>.envtype</code> in the toolkit
+root supplies its display name; create it manually as root when desired. Submenus
+return to the launcher directory so relative support paths resolve.</p>
+<p>The repository menu advertises Create/Delete, but <code>create_repos</code> and <code>delete_repos</code>
+are absent. The data menu displays Pricing, Insights, and Dell TSR items without
+handlers. Only Summary/Detail are implemented there. These are existing product
+gaps, not hidden features supplied by the installer.</p>
+<h2 id="backup-accounts-cd-usrlocalsharemykosback">Backup accounts (<code>cd /usr/local/share/mykos/back</code>)</h2>
+<p>Backup account management is delivered by a separately installed private business extension. Its dashboard pane, account-management API, transfer setup and implementation are not included in the base MYKOS distribution. Existing customer backup data is preserved during core updates.</p>
+<h2 id="pos-containers-cd-usrlocalsharemykospos">POS containers (<code>cd /usr/local/share/mykos/pos</code>)</h2>
+<p><code>./pos</code> is interactive: choose shopcode/image, build images, start/stop containers,
+connect as container root, and add/remove VPNs. It uses hidden files <code>.shopcode</code>,
+<code>.SHOP.postype</code>, <code>.SHOP.imagetype</code>, <code>.SHOP.container</code>, and <code>.SHOP/</code> VPN data. Preserve
+those files during upgrades. Current native choices and engines are listed in
+<a href="IMAGE_BUILDS.html#all-supported-instance-types">image builds</a>. EL6/EL7 use signed
+vendor-RPM assembly; the five additional Linux families use official OCI bases;
+other EL/Fedora/SQL recipes use Kickstart rootfs creation. These are rootful
+managed containers sharing the host kernel.</p>
+<p><code>sudo mykos</code> opens the top-level menu: choose <strong>2. Containers</strong>, then <strong>c. Build
+image</strong>. The selected OS is saved per ID and passed to the configured staging
+helper. Native starts use the managed network and persistent lifecycle; the old
+global-RH8/pipework description does not describe the current path. Reopen an old
+terminal menu after upgrades before using new tracking or image choices.</p>
+<p><code>./get_peers</code> reads Meraki configuration from <code>/etc/mykos/pos.env</code> and prints the
+organization&#39;s third-party VPN peers through <code>jq</code>. Configure credentials first.
+The Meraki peer update fetches and validates the complete peer list before
+appending a new peer; matching entries are not overwritten and conflicts fail.
+See <a href="NETWORKING.html#meraki-peer-updates">Meraki peer updates</a>. Avoid concurrent
+external updates because the upstream endpoint replaces a complete peer list.
+Secrets are no longer embedded
+in maintained code, but legacy per-shop generated files may still contain them.</p>
+<p><code>./pipework</code> is retained for historical network compatibility; current native
+staging uses Podman-managed networking, not a post-start pipework/dhclient call.
+Read the <a href="NETWORKING.html">network guide</a> before changing an older instance.</p>
+<p>The <strong>p. Purge</strong> menu enters the explicit MYKOS purge workflow. It is broad and
+destructive, with its own confirmation and preservation checks; it is not a
+single-instance delete and must never be run as a documentation or release test.</p>
+<table>
+<thead>
+<tr>
+<th>Installed privileged helper</th>
+<th>Invocation / role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mykos-container-helper</code></td>
+<td>systemd socket request <code>{ &quot;args&quot;: [&quot;ACTION&quot;, ...] }</code>; actions <code>list</code>, <code>diskfree</code>, <code>logs</code>, <code>top</code>, <code>ipsec</code>, <code>checkit</code>, <code>stage-check</code>, <code>stage-status</code>, <code>stage-start</code>, <code>stop-pos</code></td>
+</tr>
+<tr>
+<td><code>mykos-container-helper --stage-worker SHOP</code></td>
+<td>Invoked by <code>mykos-stage@SHOP.service</code>; consumes queued job and writes result</td>
+</tr>
+<tr>
+<td><code>mykos-stage-pos SHOP yes|no [IMAGE]</code></td>
+<td>Root-only noninteractive configured staging; normally invoked only by worker</td>
+</tr>
+<tr>
+<td><code>mykos-terminal-helper</code></td>
+<td>systemd socket: <code>{ &quot;shop&quot;:&quot;01234567&quot; }</code>, readiness line, then PTY bytes</td>
+</tr>
+<tr>
+<td><code>mykos_runtime.py</code></td>
+<td>Shared validation, root config checks, Podman targeting, bounded command output, job storage</td>
+</tr>
+</tbody></table>
+<p>Do not expose helper sockets over TCP or make them world-writable. They are internal
+protocols; integrations should use authenticated HTTP API v2.</p>
+<h2 id="repository-mirrors-cd-usrlocalsharemykosrepo">Repository mirrors (<code>cd /usr/local/share/mykos/repo</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>./bin/list_repos</code></td>
+<td>Lists Apache-hosted repository URLs</td>
+</tr>
+<tr>
+<td><code>./bin/repos_status</code></td>
+<td>Prints Apache active status</td>
+</tr>
+<tr>
+<td><code>./bin/disable_repos</code></td>
+<td>Toggles the entire host Apache service, affecting more than mirrors if the host also proxies the dashboard</td>
+</tr>
+<tr>
+<td><code>./bin/sync_repos [SELECTION]</code></td>
+<td>Defaults to RHEL7–10. Explicit majors6–10 or legacy clone identifiers select the corresponding final-release mirrors. Uses bounded workers, vendor signatures, checksum validation and private COW staging with atomic publication. Legacy/RHEL/updateos remain LAN-only.</td>
+</tr>
+</tbody></table>
+<p>Synchronization needs working registry/network/subscription access and enough disk.
+Pinned historical UBI tags may need review. The script is not invoked or scheduled
+by the global installer. Review its failure handling and target repositories before
+running it against production mirrors.</p>
+<h2 id="reports-billing-and-legacy-scheduled-jobs">Reports, billing, and legacy scheduled jobs</h2>
+<p>Business-specific backup, billing and report implementations are supplied by a
+separate private extension. Their commands are not public-core features and are
+not enabled as scheduled jobs by installing the core. Use the installed edition&#39;s
+own documentation rather than historical paths from another deployment.</p>
+<h2 id="host-utilities">Host utilities</h2>
+<h3 id="updateos">updateos</h3>
+<p><code>bin/updateos [groupname|scriptname|help] [dry]</code> is a legacy root script downloader
+and executor. It defaults to a historical HTTP backend, caches scripts under
+<code>/usr/bin/.updateos</code>, and uses MD5 comparison. Its <code>dry</code> behavior is specific to
+individual commands and may still perform downloads. It is not used by the new
+installer; audit and configure trusted delivery before operational use.</p>
+<p>The usage documentation is public. Updater script downloads and staging repositories are LAN-only; a public-host download returning403 does not mean they should be exposed. Use the reachable LAN repository configured for this installation. <code>MYKOS_UPDATEOS_BACKEND</code> selects the trusted updater backend. The maintained downloader keeps anchor-only directory parsing and rejects failed, empty or HTML script downloads before execution.</p>
+<p><code>bin/blacklist.sh</code> downloads IP lists and modifies iptables/ipset rules; it reads
+<code>/etc/ip-blacklist.conf</code> and related manual-blacklist state. <code>bin/blacklist_login_attempts</code>
+follows <code>/var/log/secure</code> and appends invalid-login source IPs to a manual blacklist.
+These are third-party/legacy tools, not enabled services. They can block legitimate
+administrators and conflict with firewalld policy; inspect them before enabling.</p>
+<h2 id="physical-memory-inventory">Physical memory inventory</h2>
+<p>The gray hardware line at the bottom of the Host pane groups the installed memory type, configured speed, and total DIMM capacity reported by SMBIOS under one <strong>Memory</strong> label, for example <code>Memory: DDR4 · 3200 MT/s · 32 GiB</code>. Empty slots are excluded; mixed types or speeds are listed separately. Configured speed is preferred, falling back to module speed when firmware omits it. Installed capacity can exceed Linux usable memory because firmware reserves some RAM. Unavailable fields are omitted. The root collector caches inventory for 24 hours; the dashboard reads only the filtered collector output.</p>
+<h2 id="build-and-sync-job-history">Build and sync job history</h2>
+<p>Full local administrators use <a href="UI_GUIDE.html#jobs--recovery">Jobs &amp; Recovery</a>.
+Native builds launched through the current POS entry point and repository syncs
+record attempts; VM rows can also be observations of existing saved builder state.
+History cannot reconstruct earlier native builds. Retry/Resume is explicit and
+revision-checked; closing the pane does not stop work. API keys and peer forwarding
+cannot access these browser-only recovery controls.</p>
+<footer><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
+<span>MYKOS documentation · <a href="mailto:mgreen@myk.sh">mgreen@myk.sh</a></span></footer></main></html>
