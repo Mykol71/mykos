@@ -20,7 +20,6 @@ flowchart TD
   identity["Identity and configuration / Browser sessions, scoped API keys, local settings"]
   state["JSON snapshots / Collected inventory and metrics"]
   storage["Per-ID persistent state / VM disks, instance files, intentional snapshots"]
-  backup["Customer backup trees / Optional writable mounts for native restores"]
  end
  subgraph network_group["Connectivity policy"]
   network["Managed private network / Per-ID address and MAC; selectable VPN gateway"]
@@ -37,7 +36,6 @@ flowchart TD
  podman -->|"Start / stop / console"| native
  podman -->|"Start wrapper and QEMU"| vms
  vms -->|"Private disk and paired startup state"| storage
- native -->|"Compose approved customer paths"| backup
  native -->|"Instance namespace"| network
  vms -->|"VM NAT through wrapper"| network
  collectors -.->|"Read metadata; no guest polling commands"| storage

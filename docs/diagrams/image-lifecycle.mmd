@@ -7,7 +7,6 @@ flowchart TD
   reset["Base console disconnect / Reset generic base to last captured image"]
  end
  subgraph run["Instance lifetime"]
-  backup["Optional native restore input / Customer trees + numeric account reconciliation"]
   clone["Create ID-specific instance / Private storage, hostname, machine ID, and network identity"]
   instance["Running container / Native Linux or VM-backed OS instance"]
  end
@@ -20,7 +19,6 @@ flowchart TD
  capture -->|"Record matching payload metadata"| check
  check -->|"Commit prepared image"| image
  image -->|"Reuse for each ID"| clone
- backup -->|"Native-only composition; writable data"| clone
  clone -->|"Start; verify restore when required"| instance
  instance -->|"Capture supported live state"| snapshot
  snapshot -->|"Operator selects recovery point"| restore
