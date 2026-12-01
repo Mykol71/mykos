@@ -147,12 +147,12 @@ def test_install_preserves_external_backup_symlink(tmp_path):
     assert storage.stat().st_gid == before.st_gid
 
 
-def test_install_rejects_broken_backup_alias_before_snapshot(tmp_path):
+def test_install_leaves_unrelated_broken_storage_alias_untouched(tmp_path):
     root = tmp_path.resolve()/'root'; root.mkdir()
     (root/'backups').symlink_to(tmp_path.resolve()/'missing')
-    result = run(root, 'install', ok=False)
-    assert 'existing directory' in result.stderr
-    assert not (root/'var/backups/mykos-installer').exists()
+    run(root, 'install')
+    assert (root/'backups').is_symlink()
+    assert not (tmp_path/'missing').exists()
 
 
 def test_launcher_upgrade_removes_legacy_and_snapshot_can_restore_it(tmp_path):

@@ -20,7 +20,6 @@ can move between controls with Tab and activate buttons with Enter or Space.
 - [Images and base sessions](#images-and-base-sessions)
 - [Snapshots](#snapshots)
 - [VPN and network information](#vpn-and-network-information)
-- [rsync backup accounts](#rsync-backup-accounts)
 - [Repositories](#repositories)
 - [Notes](#notes)
 - [Appearance and footer controls](#appearance-and-footer-controls)
@@ -45,7 +44,7 @@ can move between controls with Tab and activate buttons with Enter or Space.
 
 Open `/mykos/` on your MYKOS host and sign in with your **browser account**.
 The login page also offers theme, API, and Docs links. Browser accounts, API keys,
-backup SSH accounts, and guest OS credentials are separate identities.
+and guest OS credentials are separate identities.
 
 A standard user can inspect monitoring and permitted inventories. Administrators
 also receive management controls; terminal-dependent actions require the host to
@@ -68,14 +67,13 @@ on a container operates that instance. A peer's terminal operates that peer.
 | Peer Host panes | Connected MYKOS hosts below the local pane, each with its own graph and actions. Compact panes are slightly narrower and right aligned. |
 | OS panes | Red Hat; Rocky, Alma, Oracle, CentOS, Scientific and Springdale Linux; Fedora; Debian; Arch; SUSE; Amazon Linux; Alpine; SQL Server; Ubuntu; Windows; Windows Server; macOS; Android. Availability follows image and instance inventory. |
 | Snapshots | Saved states grouped by original container ID. |
-| rsync | Backup accounts, storage use, and account/key actions when the separate business extension is installed. |
 | Repos | Repository storage, dates, latest RPMs, links, and available management actions. |
 | Footer | Appearance toggles, project/contact links, and host OS identification. |
 
 Panes appear automatically when relevant resources or image choices are present.
 The footer's pane preview control can reveal additional panes with **Sample**
 rows. Sample rows are examples with disabled actions; they are not deployed
-containers, snapshots, backups, or repositories. Available preview families
+containers, snapshots, or repositories. Available preview families
 also depend on access.
 
 The [screen examples gallery](SCREENSHOTS.md) illustrates the dashboard and
@@ -188,9 +186,6 @@ triangle to restart an existing stopped persistent container.
 
 For a **new EL Server or GNOME Desktop VM**, **+** also prompts for RAM in MiB. Use 256 MiB increments: Server minimum/default2048, GNOME minimum/default4096, maximum65536, subject to available host memory. New instances normally inherit the image size; entering another valid size affects only that new VM. Restarting an existing instance or restoring its RAM snapshot retains its recorded size. See [EL VM profiles and RAM examples](IMAGE_BUILDS.md#el-server-and-gnome-desktop-vms).
 
-For eligible native starts with an existing backup, MYKOS separately asks whether
-to mount the original backup folders **read/write**. Accepting means changes
-inside the container can change those backup files.
 
 | Column or clickable value | Meaning or action |
 | --- | --- |
@@ -219,7 +214,7 @@ freshness. Unknown or stale data is not proof that a container stopped.
 | Green triangle — Start container | Starts an existing stopped persistent instance using its saved disks. |
 | Red square — Stop container | Stops a persistent instance while retaining its disks. It does not save a new intentional snapshot. |
 | Blue camera — Snapshot container | Captures live state and leaves the instance running after completion; a brief capture pause may occur. |
-| Red trash can — Delete container and saved data | Requires typing the exact ID. Removes the container, its writable filesystem, MYKOS disks, and VPN settings. Images, intentional snapshots, rsync backups, and external/shared mounts are retained. |
+| Red trash can — Delete container and saved data | Requires typing the exact ID. Removes the container, its writable filesystem, MYKOS disks, and VPN settings. Images, intentional snapshots, and external/shared mounts are retained. |
 | **+** — Add VPN / Add another VPN | Opens the interactive VPN setup workflow for an eligible running instance. |
 | Red VPN trash can — Stop and remove VPN | Opens the instance's VPN removal workflow. This is different from deleting the instance. |
 
@@ -301,10 +296,6 @@ the target before accepting. Native direct VPNs, shared gateways, host site VPNs
 and MYKOS peer VPNs serve different purposes. See [Networking](NETWORKING.md).
 The geographic background represents saved locations, not a packet-path test.
 
-## rsync backup accounts
-
-Backup account management is delivered by a separately installed private business extension. Its dashboard pane, account-management API, transfer setup and implementation are not included in the base MYKOS distribution. Existing customer backup data is preserved during core updates.
-
 ## Repositories
 
 The Repos pane shows repository name, disk use, last modification, and latest
@@ -375,7 +366,7 @@ storage is available. Hover to distinguish the similar leaf icons.
 ### Start a new instance or restart an existing one
 
 1. For a new instance, enter an unused eight-digit ID and select a prepared image.
-2. Select the pane's blue **+ (Start)**; read any backup-mount prompt, then confirm.
+2. Select the pane's blue **+ (Start)**; confirm the selected OS and instance ID.
 3. Wait for the queued/running operation to finish and inspect the resulting row.
 4. For an existing stopped persistent instance, use its green **Start container** triangle instead.
 
@@ -406,7 +397,7 @@ storage is available. Hover to distinguish the similar leaf icons.
 | Request returned an error while starting/snapshotting | The action may already be queued. Inspect the row/job status before submitting it again. A failed status read is not proof the action failed. |
 | Peer Offline / Status unavailable | Verify the peer host, VPN, HTTPS reachability, and certificate. Do not redirect commands to the local host as a substitute. |
 | Base reset/removal failed | Read the image-row error and dependencies. Resolve it before retrying; do not delete dependent customer instances as a diagnostic step. |
-| You need to change a browser password or API key | Use the host identity tools described in [Identity management](IDENTITY.md); backup key buttons affect a separate identity system. |
+| You need to change a browser password or API key | Use the host identity tools described in [Identity management](IDENTITY.md). |
 
 For deeper procedures, use [Images](IMAGE_BUILDS.md), [Desktops and snapshots](DESKTOPS.md),
 [Networking](NETWORKING.md), [Peers](PEERS.md), and [Installation/recovery](INSTALL_SERVICES.md).
@@ -454,7 +445,7 @@ A failed session request returns a retry message instead of leaving a permanent
 Checking session screen. New readings and interactions update the graph immediately;
 unchanged readings redraw once per second. Changing readings retain smooth easing.
 Compact peer panes collect Host metrics and history without polling hidden guest,
-image, repository or backup sections. Open the full node for those sections.
+image or repository sections. Open the full node for those sections.
 
 Embedded peer strips show live status and actions without sliders or independent scrollbars. Open the full node to use its complete history controls.
 

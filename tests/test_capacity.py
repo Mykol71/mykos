@@ -78,7 +78,7 @@ def load(name):
 def test_native_creation_rejected_before_host_configuration_or_data_writes(full,monkeypatch):
     stage=load('mykos-stage-pos')
     monkeypatch.setattr(stage,'config',lambda:pytest.fail('Admission must precede config/network/data mutation'))
-    with pytest.raises(ValueError,match='limit reached'):stage.stage('99999999','no','rh9')
+    with pytest.raises(ValueError,match='limit reached'):stage.stage('99999999','rh9')
 
 
 def test_stopped_native_restart_rejected(full,monkeypatch):

@@ -716,7 +716,7 @@ compatibility profile. Legacy selections are labeled in the dashboard.
 
 MYKOS host installation remains supported on EL9/EL10 only. These legacy guest
 selections do not extend vendor security maintenance. Guest VPN and application
-backup compatibility must be qualified separately; adding an archived
+workload compatibility must be qualified separately; adding an archived
 userspace does not imply those integrations support it.
 
 ## Legacy repository mirrors

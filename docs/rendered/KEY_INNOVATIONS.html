@@ -24,10 +24,6 @@ footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{displa
 <td>Prepared VM images can include matching disk, memory, and device state, reducing repeated installation and boot preparation.</td>
 </tr>
 <tr>
-<td>Customer backups composed into a runtime</td>
-<td>Compatible native Linux environments can use customer application trees while keeping instance identity and host configuration explicit.</td>
-</tr>
-<tr>
 <td>Selectable VPN participation</td>
 <td>Direct tunnels and shared gateways support different connectivity needs through explicit routing and policy choices.</td>
 </tr>
@@ -48,10 +44,6 @@ footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{displa
 <p>A prepared VM image can contain more than an installed disk. MYKOS captures matching memory and device state, flushes the corresponding disks, and records a manifest describing the capture. Creating an instance copies the prepared storage, requests a one-time restore when appropriate, and checks that restoration completed.</p>
 <p>This shifts repeated work into image preparation. Installation, provisioning, and selected startup work can be completed once and reused for subsequent instances. Captures remain tied to compatible CPU, QEMU, memory, and host conditions; they are operational artifacts with explicit prerequisites.</p>
 <p>MYKOS also separates startup captures from intentional snapshots. Startup captures serve image and instance launch. Intentional snapshots represent operator decisions and remain protected from automatic startup-capture pruning. That distinction gives teams a clearer retention and recovery model.</p>
-<h2 id="customer-backups-composed-into-a-runtime">Customer backups composed into a runtime</h2>
-<p>For compatible native Linux restores, MYKOS combines a prepared OS with customer application trees from an existing backup set. Available paths can include <code>/etc</code>, <code>/home</code>, and configured application directories. The data is mounted into the instance, avoiding a mandatory full copy before the environment can start.</p>
-<p>The difficult part is identity reconciliation. MYKOS preserves customer numeric account identities and relocates conflicting image accounts within the instance. It prepares private account files and machine-specific settings before startup, including hostname, machine ID, hosts entries, and selected boot and PAM configuration. This lets customer context and the base OS coexist without treating their configuration as interchangeable.</p>
-<p>The operational benefit is a more faithful support environment with fewer manual reconstruction steps. These mounts are writable live storage. Teams that need an unchanged recovery source should provide a separate working copy and coordinate protection for application data and external writers.</p>
 <h2 id="selectable-vpn-participation">Selectable VPN participation</h2>
 <p>MYKOS combines ID-based environment management with explicit network participation. Its managed private bridge provides per-instance addresses and deterministic MAC identities. Connection setup can use independent guest tunnels or a selected shared gateway, with the gateway hosted by the MYKOS host or a native Linux guest.</p>
 <p>Shared routing can give different guest types access through a common VPN path, reducing the need to configure a tunnel inside each VM operating system. Host participation is also an explicit policy choice. Saved gateway profiles, routing ownership checks, boot guards, and reconciliation keep the intended topology visible and recoverable.</p>
@@ -119,10 +111,6 @@ footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{displa
 <tr>
 <td>Intentional snapshots</td>
 <td><code>mykos_snapshots.py</code>, <code>mykos_criu.py</code></td>
-</tr>
-<tr>
-<td>Backup composition and account reconciliation</td>
-<td><code>mykos-stage-pos</code>, <code>mykos_backup_restore.py</code>, <code>mykos_backup_identity.py</code></td>
 </tr>
 <tr>
 <td>Network identity and VPN policy</td>

@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-printf "%s\n" "Use the MYKOS dashboard/API for platform management." "Business command menus are installed by their own extension RPM."
-read -r -p "Press Enter to return..." _answer

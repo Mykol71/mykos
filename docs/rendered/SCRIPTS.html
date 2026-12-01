@@ -13,7 +13,6 @@ They often perform mutations immediately and have no dry-run mode.</p>
 <ul>
 <li><a href="#global-deployment-and-service-tools">Global deployment and service tools</a></li>
 <li><a href="#menus">Menus</a></li>
-<li><a href="#backup-accounts-cd-usrlocalsharemykosback">Backup accounts (<code>cd /usr/local/share/mykos/back</code>)</a></li>
 <li><a href="#pos-containers-cd-usrlocalsharemykospos">POS containers (<code>cd /usr/local/share/mykos/pos</code>)</a></li>
 <li><a href="#repository-mirrors-cd-usrlocalsharemykosrepo">Repository mirrors (<code>cd /usr/local/share/mykos/repo</code>)</a></li>
 <li><a href="#reports-billing-and-legacy-scheduled-jobs">Reports, billing, and legacy scheduled jobs</a></li>
@@ -107,16 +106,14 @@ They often perform mutations immediately and have no dry-run mode.</p>
 Mutating actions accept <code>--dry-run</code>; no external changes are performed by that flag.
 The old bundle utility does not have the global installer&#39;s staging-root mode.</p>
 <h2 id="menus">Menus</h2>
-<p><code>MENU</code> routes to <code>back/MENU</code>, <code>pos/pos</code>, <code>repo/MENU</code>, and <code>data/MENU</code>. Root is expected
-for operational use. <code>MENU</code> creates <code>/backups</code> if absent. <code>.envtype</code> in the toolkit
+<p><code>MENU</code> routes to <code>pos/pos</code>, <code>repo/MENU</code>, and <code>data/MENU</code>. Root is expected
+for operational use. <code>.envtype</code> in the toolkit
 root supplies its display name; create it manually as root when desired. Submenus
 return to the launcher directory so relative support paths resolve.</p>
 <p>The repository menu advertises Create/Delete, but <code>create_repos</code> and <code>delete_repos</code>
 are absent. The data menu displays Pricing, Insights, and Dell TSR items without
 handlers. Only Summary/Detail are implemented there. These are existing product
 gaps, not hidden features supplied by the installer.</p>
-<h2 id="backup-accounts-cd-usrlocalsharemykosback">Backup accounts (<code>cd /usr/local/share/mykos/back</code>)</h2>
-<p>Backup account management is delivered by a separately installed private business extension. Its dashboard pane, account-management API, transfer setup and implementation are not included in the base MYKOS distribution. Existing customer backup data is preserved during core updates.</p>
 <h2 id="pos-containers-cd-usrlocalsharemykospos">POS containers (<code>cd /usr/local/share/mykos/pos</code>)</h2>
 <p><code>./pos</code> is interactive: choose instance_id/image, build images, start/stop containers,
 connect as container root, and add/remove VPNs. It uses hidden files <code>.instance_id</code>,

@@ -59,7 +59,7 @@ they are not a safe sandbox for untrusted users.
 ## 2. Separate human sessions from integration credentials
 
 Browser accounts and API v2 keys serve different callers. Guest OS accounts,
-backup SSH keys, and VPN pre-shared keys are separate identity systems again.
+and VPN pre-shared keys are separate identity systems again.
 Creating or rotating one does not automatically create or rotate the others.
 
 Browser passwords use randomly salted scrypt hashes. The identity database stores
@@ -170,12 +170,6 @@ Native containers share the host kernel. VM-backed environments have a guest
 kernel but still depend on a privileged wrapper, host devices, storage, and
 networking. Evaluate the actual workload and host configuration before using a
 shared server for mutually untrusted parties.
-
-Compatible native backup composition can mount customer trees read/write.
-Application writes can change those trees. Use a separate working copy when a
-support, rehearsal, or training environment must preserve the original backup.
-Instance-private account, hostname, and configuration handling must not become a
-host-wide ownership rewrite or a modification of a shared customer backup.
 
 Intentional snapshots are separate from automatic startup state. VM memory/device
 captures must remain paired with their corresponding disks and compatible runtime

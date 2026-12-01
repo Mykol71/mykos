@@ -2,7 +2,7 @@
 
 [Documentation index](README.md)
 
-Browser accounts, API keys, and backup SSH accounts are three independent identity
+Browser accounts and API keys are independent identity
 systems. Creating one does not create the others. All examples below run on the
 installed Linux host. Passwords are prompted on the terminal; do not pass them in
 command arguments. The root wrappers switch to the `mykosweb` account internally.
@@ -13,7 +13,6 @@ command arguments. The root wrappers switch to the `mykosweb` account internally
 - [Browser accounts](#browser-accounts)
   - [Upgrading an existing installation](#upgrading-an-existing-installation)
 - [API v2 keys](#api-v2-keys)
-- [Backup SSH keys](#backup-ssh-keys)
 - [Released permission boundary](#released-permission-boundary)
 - [Login throttling and active terminal revocation](#login-throttling-and-active-terminal-revocation)
 
@@ -55,8 +54,7 @@ needed. Deleting the final admin is permitted: a root operator can create anothe
 | Execute Checkit diagnostic | No | Yes |
 | Stage/check job status/stop POS | No | Yes |
 | Browser terminal (when host enables it) | No | Yes |
-| List backup accounts and repositories | Yes | Yes |
-| Manage backup SSH accounts/keys/subscribers and repositories | No | Yes |
+| Manage repositories | No | Yes |
 | Create browser accounts or API keys through HTTP | No | No |
 
 Local root or `mykosweb` access is required for browser/API identity management; no HTTP management
@@ -101,7 +99,7 @@ An `admin` key also permits Checkit, stage eligibility/status, staging, and stop
 Keys are global to this host's API; there are no per-shop restrictions. Keys have
 no automatic expiration. API v2 operations accept only API keys; browser sessions
 do not authorize them. API keys do not authorize browser login or browser-session
-terminals. Admin keys can manage backup accounts/SSH keys/subscribers and repos,
+terminals. Admin keys can manage repositories,
 retrieve backed-up client keys, and open the separate API v2 terminal (when the
 host enables it). Read keys can inspect Host metrics and Backup/Repos inventories.
 
@@ -122,10 +120,6 @@ retained for compatibility but fresh installations do not generate this token. P
 API v2. If an existing integration requires it, create a random restricted token file
 as `mykosweb`, update that consumer, and replace the file to rotate it. Do not copy the
 historical archive's token. Legacy tokens have read-only access to monitor endpoints.
-
-## Backup SSH keys
-
-Backup account management is delivered by a separately installed private business extension. Its dashboard pane, account-management API, transfer setup and implementation are not included in the base MYKOS distribution. Existing customer backup data is preserved during core updates.
 
 ## Released permission boundary
 

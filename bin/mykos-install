@@ -31,7 +31,9 @@ PREFIXES = ('/opt/mykos-web/', '/usr/local/share/mykos/', '/etc/mykos/',
             '/etc/systemd/system/mykos-', '/usr/local/sbin/mykos-')
 # Keep the legacy path allowed for old recovery snapshots and upgrade cleanup.
 OPTIONAL_UNITS = ['mykos-host-maintenance-reboot.service','mykos-host-maintenance-prepare.service','mykos-instance-transfer-cleanup.service','mykos-rpm-download-stats.service','mykos-rpm-download-stats.timer','mykos-speedtest-collector.service','mykos-repo-sync.service','mykosreposync.slice','mykos-idle-bases.service','mykos-repository-inventory.service','mykos-repository-inventory.timer','mykos-snapshot-preview-gc.service','mykos-legacy-cgroups.service','mykos-vpn-gateway-guard.service','mykos-vpn-gateway.service','mykos-vpn-gateway.timer']
-EXACT = {'/usr/local/sbin/mykos_repository_policy.py','/usr/local/sbin/mykos_build_observation.py','/usr/local/sbin/mykos_jobs.py','/usr/local/sbin/mykos_host_maintenance.py','/usr/local/sbin/mykos_instance_transfer.py','/usr/local/sbin/mykos_download_stats.py','/usr/local/sbin/mykos_native_builds.py','/usr/local/sbin/mykos_release_scope.py','/usr/local/sbin/mykos_business_desktops.py','/usr/local/sbin/mykos_extensions.py','/usr/local/sbin/mykos_fedora.py','/etc/systemd/system/mykosreposync.slice','/usr/local/sbin/mykos_peer_vpn.py','/usr/local/sbin/mykos_idle_bases.py','/usr/local/sbin/mykos_snapshot_preview.py','/etc/sysctl.d/90-mykos-inotify.conf','/usr/local/sbin/mykos_criu_binary.py','/usr/local/sbin/mykos_criu_cgroups.py','/usr/local/sbin/mykos_criu_images.py','/usr/local/sbin/mykos_cgroups.py','/usr/local/sbin/mykos-podman-nm.conf','/usr/local/sbin/mykos_vpn_host.py','/usr/local/sbin/mykos_vpn_gateway.py','/usr/local/sbin/mykos_vpn_topology.py','/usr/local/sbin/mykos_backup_restore.py','/usr/local/sbin/mykos_backup_identity.py','/usr/local/sbin/mykos_watch_paths.py','/usr/local/sbin/mykos_base_session.py','/usr/local/sbin/mykos_image_admin.py','/usr/local/sbin/mykos_refresh.py','/usr/local/sbin/mykos_image_build.py','/usr/local/sbin/mykos_ubuntu_vpn.py','/usr/local/sbin/mykos_ssh.py', '/usr/local/sbin/mykos_powershell.py', '/usr/local/sbin/mykos_serial.py', '/usr/local/sbin/mykos_network.py', '/usr/local/sbin/mykos_host_monitoring.py', '/usr/local/sbin/mykos_profiles.py', '/usr/local/sbin/mykos_criu.py', STATE, '/usr/bin/mykos', '/usr/local/bin/mykos', '/usr/local/sbin/mykos_runtime.py', '/usr/local/sbin/mykos_admin.py', '/usr/local/sbin/mykos_vm.py', '/usr/local/sbin/mykos_linux.py', '/usr/local/sbin/mykos_snapshots.py', '/usr/local/sbin/mykos_commands.py', '/usr/local/sbin/mykos_containers.py', '/usr/local/sbin/mykos_prune.py',
+# Retired module paths remain allowed only so verified older installations can remove them.
+RETIRED = {'/usr/local/sbin/mykos_backup_restore.py','/usr/local/sbin/mykos_backup_identity.py'}
+EXACT = RETIRED | {'/usr/local/sbin/mykos_repository_policy.py','/usr/local/sbin/mykos_build_observation.py','/usr/local/sbin/mykos_jobs.py','/usr/local/sbin/mykos_host_maintenance.py','/usr/local/sbin/mykos_instance_transfer.py','/usr/local/sbin/mykos_download_stats.py','/usr/local/sbin/mykos_native_builds.py','/usr/local/sbin/mykos_release_scope.py','/usr/local/sbin/mykos_business_desktops.py','/usr/local/sbin/mykos_extensions.py','/usr/local/sbin/mykos_fedora.py','/etc/systemd/system/mykosreposync.slice','/usr/local/sbin/mykos_peer_vpn.py','/usr/local/sbin/mykos_idle_bases.py','/usr/local/sbin/mykos_snapshot_preview.py','/etc/sysctl.d/90-mykos-inotify.conf','/usr/local/sbin/mykos_criu_binary.py','/usr/local/sbin/mykos_criu_cgroups.py','/usr/local/sbin/mykos_criu_images.py','/usr/local/sbin/mykos_cgroups.py','/usr/local/sbin/mykos-podman-nm.conf','/usr/local/sbin/mykos_vpn_host.py','/usr/local/sbin/mykos_vpn_gateway.py','/usr/local/sbin/mykos_vpn_topology.py','/usr/local/sbin/mykos_watch_paths.py','/usr/local/sbin/mykos_base_session.py','/usr/local/sbin/mykos_image_admin.py','/usr/local/sbin/mykos_refresh.py','/usr/local/sbin/mykos_image_build.py','/usr/local/sbin/mykos_ubuntu_vpn.py','/usr/local/sbin/mykos_ssh.py', '/usr/local/sbin/mykos_powershell.py', '/usr/local/sbin/mykos_serial.py', '/usr/local/sbin/mykos_network.py', '/usr/local/sbin/mykos_host_monitoring.py', '/usr/local/sbin/mykos_profiles.py', '/usr/local/sbin/mykos_criu.py', STATE, '/usr/bin/mykos', '/usr/local/bin/mykos', '/usr/local/sbin/mykos_runtime.py', '/usr/local/sbin/mykos_admin.py', '/usr/local/sbin/mykos_vm.py', '/usr/local/sbin/mykos_linux.py', '/usr/local/sbin/mykos_snapshots.py', '/usr/local/sbin/mykos_commands.py', '/usr/local/sbin/mykos_containers.py', '/usr/local/sbin/mykos_prune.py',
          '/usr/local/bin/monthname.sh','/usr/local/bin/strip.sh','/usr/local/bin/recon.sh',
          '/usr/local/bin/cloud_pricing','/usr/local/bin/backup_perf.sh'}
 PACKAGES = ['dmidecode','podman','httpd','python3','python3-pip','openssh-server','openssh-clients','rsync',
@@ -197,7 +199,7 @@ class Installer:
                                SOURCE/'services/requirements.txt',grp.getgrnam('mykosweb').gr_gid)
 
     def path(self, name):
-        if not allowed(name) and name not in (BACKUPS,'/var/lib/mykos-installer','/var/lib/mykos/jobs','/backups','/opt/mykos-web','/etc/mykos'):
+        if not allowed(name) and name not in (BACKUPS,'/var/lib/mykos-installer','/var/lib/mykos/jobs','/opt/mykos-web','/etc/mykos'):
             fail('Unmanaged path: '+name)
         dest=self.root/name.lstrip('/')
         if dest.is_symlink() or any(p.is_symlink() for p in dest.parents): fail('Refusing symlink: '+str(dest))
@@ -207,20 +209,6 @@ class Installer:
         if self.live and os.geteuid()!=0: fail('Live mutations require root; use --root for staging')
         if not self.live and (getattr(self.args,'install_deps',False) or getattr(self.args,'python_deps',False) or getattr(self.args,'enable',False) or getattr(self.args,'configure_https',False) or getattr(self.args,'desktop_network',None)):
             fail('--root staging never installs dependencies or changes host services')
-
-    def prepare_backups(self, create=False):
-        # Customer storage is external to the managed installation. Preserve a
-        # working /backups alias without writing through it or changing its mode.
-        dest = self.root / 'backups'
-        if dest.is_symlink():
-            if not dest.is_dir():
-                fail('/backups symlink must point to an existing directory')
-            return
-        dest = self.path('/backups')
-        if dest.exists():
-            if not dest.is_dir(): fail('/backups must be a directory')
-        elif create:
-            dest.mkdir(mode=0o755)
 
     def identity(self):
         if not self.live:return
@@ -251,7 +239,7 @@ class Installer:
         def add(dest,data,mode=0o644,owner='root',mutable=False):
             if not allowed(dest):fail('Invalid installation path '+dest)
             entries[dest]={'data':data,'mode':mode,'owner':owner,'mutable':mutable}
-        for directory in ('bin','back','data','pos','repo','docs','services','packaging'):
+        for directory in ('bin','data','pos','repo','docs','services','packaging'):
             for src in sorted((SOURCE/directory).rglob('*')):
                 rel=src.relative_to(SOURCE)
                 if src.is_symlink(): fail('Source symlink rejected: '+str(src))
@@ -385,7 +373,6 @@ class Installer:
         policy=importlib.util.module_from_spec(spec);spec.loader.exec_module(policy)
         initial_policy=policy.initial(self.path(policy_name),self.path('/usr/local/sbin/mykos_admin.py'),0 if self.live else os.geteuid())
         if initial_policy is not None:entries[policy_name]={**entries[policy_name],'data':initial_policy}
-        self.prepare_backups()
         obsolete=[];retired_units=[]
         if self.path(STATE).is_file():
             for entry in self.manifest()['files']:
@@ -424,7 +411,6 @@ class Installer:
         if self.live and retired_units:
             self.retire_units(retired_units)
         self.identity()
-        self.prepare_backups(create=True)
         for name in ('/opt/mykos-web','/opt/mykos-web/data','/etc/mykos','/var/lib/mykos/jobs'):
             dest=self.path(name)
             if dest.is_symlink():fail('Unsafe directory '+str(dest))

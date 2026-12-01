@@ -118,41 +118,23 @@ curl --fail-with-body -sS -H &quot;X-MYKOS-API-Key: $MYKOS_KEY&quot; \
 on a fresh installation without collected nodes. A 200 response alone does not mean
 collectors are fresh. Inspect freshness and timestamps in <code>/overview</code>. Podman resource
 values are display strings, not uniformly normalized numeric metrics. Helper failures
-can produce <code>Unknown</code> backup storage in <code>/host</code> while the rest of the response works.</p>
+can produce <code>Unknown</code> host storage in <code>/host</code> while the rest of the response works.</p>
 <h3 id="administrative-examples">Administrative examples</h3>
-<p>Use an admin-scoped key and a staging shop approved for these operations. Staging
-creates a privileged container. For native Linux images, <code>restore: true</code> mounts
-available <code>/backups/backup-ID</code> trees configured application directories plus <code>/etc</code> and <code>/home</code> directly
-read/write; guest writes change the original backup. The application adapter need
-not be enabled. VM images do not support this restore option.</p>
-<p>Before the new instance starts, its private account files are reconciled with the
-backup IDs. Conflicting image account ownership and POSIX ACLs are adjusted only
-inside that instance; backup ownership and saved account files stay unchanged.
-The image root password is retained, missing customer password hashes produce
-locked accounts, and the old <code>backup-ID</code> login account is omitted. The entire backup home tree
-is mounted, including any old backup-client home; its source is never deleted.
-Private per-instance bind mounts retain reconciled account files, hostname/hosts,
-machine ID, image fstab/crypttab and Podman interface ownership settings inside
-the complete <code>/etc</code> mount. Other saved customer configuration and service
-definitions are visible directly; files absent from the backup cannot be restored. The host
-backup account is untouched; use the existing <strong>Backups</strong> text menu to configure
-backup accounts afterward. Existing instances are not restored again on restart.</p>
-<p>Root configuration can explicitly map receiver-owned files to customer identities:
-<code>&quot;backup_identity_overrides&quot;: {&quot;01234567&quot;: {&quot;users&quot;: {&quot;appuser&quot;: 1011}, &quot;groups&quot;: {&quot;appgroup&quot;: 1012}}}</code>. Only use IDs confirmed for that backup; mappings
-never change the backup files. An optional <code>backup_root</code> changes the host search
-root from <code>/backups</code>.
+<p>Use an admin-scoped key and an approved instance ID. Staging creates a privileged
+container from a prepared OS image. New native instances use their own image
+filesystem and instance-specific VPN configuration.
 Stopping affects the selected running POS instance.</p>
 <pre><code class="language-sh">curl --fail-with-body -sS -H &quot;X-MYKOS-API-Key: $MYKOS_KEY&quot; \
   &quot;$BASE/actions/stage/01234567/check&quot;
 curl --fail-with-body -sS -X POST \
   -H &quot;X-MYKOS-API-Key: $MYKOS_KEY&quot; -H &#39;Content-Type: application/json&#39; \
-  --data &#39;{&quot;shop&quot;:&quot;01234567&quot;,&quot;os&quot;:&quot;rh9&quot;,&quot;restore&quot;:false}&#39; &quot;$BASE/actions/stage&quot;
+  --data &#39;{&quot;shop&quot;:&quot;01234567&quot;,&quot;os&quot;:&quot;rh9&quot;}&#39; &quot;$BASE/actions/stage&quot;
 curl --fail-with-body -sS -H &quot;X-MYKOS-API-Key: $MYKOS_KEY&quot; &quot;$BASE/jobs/01234567&quot;
 curl --fail-with-body -sS -X POST -H &quot;X-MYKOS-API-Key: $MYKOS_KEY&quot; \
   &quot;$BASE/nodes/01234567/stop&quot;
 </code></pre>
 <p>A staging submission returns HTTP 200 with a queued job, for example:</p>
-<pre><code class="language-json">{&quot;shop&quot;:&quot;01234567&quot;,&quot;state&quot;:&quot;queued&quot;,&quot;restore&quot;:false,&quot;output&quot;:&quot;&quot;,&quot;updated_at&quot;:1792690000}
+<pre><code class="language-json">{&quot;shop&quot;:&quot;01234567&quot;,&quot;state&quot;:&quot;queued&quot;,&quot;output&quot;:&quot;&quot;,&quot;updated_at&quot;:1792690000}
 </code></pre>
 <p>Poll until <code>state</code> is <code>done</code> or <code>failed</code>; <code>queued</code>/<code>running</code> are nonterminal. The
 submission is not proof of completed staging. A lost/failed worker produces failed
@@ -175,7 +157,6 @@ Unavailable counters are <code>null</code>, rather than a fabricated zero.</p>
 curl --fail-with-body -sS -H &quot;X-MYKOS-API-Key: $MYKOS_KEY&quot; &quot;$BASE/repos?refresh=true&quot;
 </code></pre>
 <p>Business-specific integration is provided by a separately installed local extension.</p>
-<p>Backup account management is supplied by a separately installed private business extension. It is absent from the base platform API.</p>
 <p>Repository POST bodies use <code>action: delete|sync</code> and <code>name</code>. Legacy <code>enable</code>/<code>disable</code> requests are rejected so shared Apache stays available.
 Deletion requires an existing repository name. Other actions use <code>name: &quot;all&quot;</code>
 (the default). Actions use the same helper validation and locks as the dashboard,
@@ -295,7 +276,7 @@ subscriber, repository, or service changes occur on page load. These operations
 use fixed privileged helper commands; interactive legacy menus are not executed by
 HTTP requests. Deployment must include the new helper module and sync unit and
 reload systemd before Sync can run.</p>
-<p>The dashboard requires an OS selection when adding a container. The helper validates the selection against running supported OS images and records the source image in the queued job. Existing API clients that omit <code>os</code> use the configured <code>stage_image</code> fallback. No image is pulled from a registry. Backup creation accepts the ID and SSH public key directly in the pane.</p>
+<p>The dashboard requires an OS selection when adding a container. The helper validates the selection against running supported OS images and records the source image in the queued job. Existing API clients that omit <code>os</code> use the configured <code>stage_image</code> fallback. No image is pulled from a registry.</p>
 <h3 id="add-a-vpn-from-the-container-pane">Add a VPN from the container pane</h3>
 <p>For a running container with VPN status <code>not_configured</code>, administrators can use the blue plus in its VPN column. It opens the existing POS <code>add_vpn</code> prompts in the popup terminal. Enable terminal access in <code>/etc/mykos/config.json</code>. The prompts collect the remote name, public IP/hostname, IPv4 network (canonical CIDR, or a bare network address treated as <code>/24</code>), and a hidden PSK entry, then ask for confirmation and whether to push to Meraki. The entered PSK is written to its customer folder’s per-connection <code>.secrets</code> file with mode <code>0600</code>; no preconfigured <code>VPN_PSK</code> is required. The host runs the fixed <code>pos --add-vpn SHOP CONTAINER</code> entry point, not an arbitrary host shell.</p>
 <p>API clients use <code>WS /api/v2/terminal/{shop}?action=add-vpn</code> with an admin API key in the handshake header. The browser uses the authenticated, Origin-checked <code>/api/terminal/{shop}?action=add-vpn</code> route. Standard root container terminals retain the default <code>action=shell</code>.</p>
@@ -454,7 +435,7 @@ identity, stops it if necessary, removes it without force-removing an image or
 volume, and removes its MYKOS-managed VM disk directory, private VPN directory,
 and per-ID lifecycle metadata. Writable native container layers are removed by
 Podman. It refuses unsafe/symlink cleanup paths and storage also mounted by another
-container. Unmanaged/external bind mounts, named volumes, rsync backups, OS images,
+container. Unmanaged/external bind mounts, named volumes, OS images,
 and intentional snapshots are retained. <code>retained_mounts</code> lists untouched mounts.</p>
 <p>Snapshots are retained as separate archives; deletion does not automatically
 recreate a container for restore. VM restore needs an existing compatible container
@@ -475,7 +456,7 @@ MYKOS build files, queued commands, runtime inventory, and pane notes. Active
 MYKOS lifecycle/command workers and recognized kickstart builders are cancelled.
 Rootless containers belonging to other Unix users are outside this scope.</p>
 <p>MYKOS browser users/password hashes/roles, sessions and API key records remain.
-Rsync backup accounts/data, synced repos, application files, settings, docs and
+External data, synced repos, application files, settings, docs and
 installer/RPM recovery packages remain. The operation refuses unsafe storage
 paths, storage overlapping preserved data, and nested host mounts. It does not
 remove application packages or run automatically during install/update.</p>

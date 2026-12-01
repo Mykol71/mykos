@@ -79,7 +79,7 @@ they are not a safe sandbox for untrusted users.</p>
 <code>services/helpers/mykos-container-helper</code>.</p>
 <h2 id="2-separate-human-sessions-from-integration-credentials">2. Separate human sessions from integration credentials</h2>
 <p>Browser accounts and API v2 keys serve different callers. Guest OS accounts,
-backup SSH keys, and VPN pre-shared keys are separate identity systems again.
+and VPN pre-shared keys are separate identity systems again.
 Creating or rotating one does not automatically create or rotate the others.</p>
 <p>Browser passwords use randomly salted scrypt hashes. The identity database stores
 password hashes rather than plaintext passwords. Browser session tokens are
@@ -167,11 +167,6 @@ metadata. These controls protect integrity and recovery as well as availability.
 kernel but still depend on a privileged wrapper, host devices, storage, and
 networking. Evaluate the actual workload and host configuration before using a
 shared server for mutually untrusted parties.</p>
-<p>Compatible native backup composition can mount customer trees read/write.
-Application writes can change those trees. Use a separate working copy when a
-support, rehearsal, or training environment must preserve the original backup.
-Instance-private account, hostname, and configuration handling must not become a
-host-wide ownership rewrite or a modification of a shared customer backup.</p>
 <p>Intentional snapshots are separate from automatic startup state. VM memory/device
 captures must remain paired with their corresponding disks and compatible runtime
 settings. Memory captures can contain credentials and other private application

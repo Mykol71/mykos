@@ -16,9 +16,9 @@ Local changes are not proof that a feature shipped. PXE provisioning is supplied
 ## Start here
 
 MYKOS makes a complete customer environment available from a prepared operating
-system and, where selected, an existing customer backup. It adds a browser and
+system. It adds a browser and
 API control plane to an operator toolkit built around rootful Podman, Linux
-systemd, native Linux containers, QEMU virtual machines, and customer backup and
+systemd, native Linux containers, QEMU virtual machines, and controlled image and
 repository workflows. It is a host management application with substantial root
 privileges behind it. It is not just a dashboard over disposable containers.
 
@@ -64,16 +64,15 @@ constraints, not a claim that every file was created in the same development pas
 | Design choice | What it accomplishes | Consequence for the next developer |
 | --- | --- | --- |
 | Prepared OS plus captured startup state | Reuses installation and startup work | Disk, RAM, devices and image metadata must agree; a disk-only substitute is not equivalent |
-| Customer backup composition | Makes an existing customer environment usable without a full data copy | Selected backup paths are mounted read/write; application writes can change the source backup |
 | Unprivileged web service plus root helpers | Keeps HTTP processing separate from host mutation | Every action needs HTTP authorization and narrow helper validation |
 | Queued workers for long operations | Lets browser requests finish without owning the operation’s lifetime | “Queued” is not “done”; clients must observe job state |
 | Host-side cached observation | Avoids running repeated guest diagnostics for every browser | Freshness, identity and unknown values are part of correctness |
 | Explicit state ownership and locks | Avoids two requests manipulating the same guest or capture | A second lock with a different name is not a substitute for the existing lifecycle lock |
 | Generated installation copies | Adapts kickstarts to the builder without destroying operator recipes | Change `pos/prepare_ks.py`, and preserve the source kickstarts |
-| Separate authentication systems | Separates humans, API consumers, guest accounts and backup transport | A browser session, API key, guest password and VPN PSK are not interchangeable |
+| Separate authentication systems | Separates humans, API consumers, and guest accounts | A browser session, API key, guest password and VPN PSK are not interchangeable |
 
 The owner has observed fast startup with compatible prepared state and available
-customer backups. There is no controlled benchmark in this guide. Measure on the
+prepared images. There is no controlled benchmark in this guide. Measure on the
 target hardware before promising a startup time or concurrency level.
 
 ## Repository map
@@ -94,7 +93,6 @@ they are not all standalone commands.
 | OS image preparation | `mykos_image_build.py`, `mykos_image_admin.py` | Unattended builds, capture, image catalog, reset and removal |
 | Base console ownership | `mykos_base_session.py`, `mykos-terminal-helper` | One editor, terminal transport, reset on disconnect |
 | Live snapshots | `mykos_snapshots.py`, `mykos_criu.py` | Native CRIU and VM state capture/restore |
-| Backup composition | `mykos_backup_restore.py`, `mykos_backup_identity.py`, `mykos_profiles.py` | Direct mounts and instance-only account reconciliation |
 | Networking | `mykos_network.py`, `mykos_vpn_gateway.py`, `mykos_vpn_host.py` | Bridge allocation, shared routing and IPsec policy ownership |
 | VPN connection generation | `pos/pos`, `pos/host-vpn`, `pos/vpn-updown`, `pos/vpn-restore` | Interactive workflow, selectors, secret files and hooks |
 | Observation | `services/web/collect-*.py`, `host_monitoring.py`, `host_history.py` | Inventory, bounded host observations and retained history |
@@ -141,7 +139,6 @@ Runtime customer state lives outside normal source payloads:
 | Per-ID jobs | `/var/lib/mykos/jobs` | Queued/running/final operation state |
 | VM registry | `/usr/local/share/mykos/pos/.vm` | Original identity, OS, image and storage mapping |
 | VM disks and startup state | `/home/mykos-vms` | Customer private disks and matching startup captures |
-| Customer backup | `/backups/backup-ID`, or configured `backup_root` | Live mounted data; not disposable test fixtures |
 | Native IPsec/private restore files | `pos/.ID` in the installed toolkit | PSKs, reconnect ownership and instance-private `/etc` exceptions |
 | Shared VPN profiles | `/var/lib/mykos/vpn-gateways` | Gateway identity, route ownership and recovery state |
 | Intentional snapshots | Configured snapshot storage | User-selected recovery points, separate from automatic startup state |
@@ -372,10 +369,6 @@ refactoring process launching.
 
 ## Areas where a plausible change can break customers
 
-### Backup data and accounts
-
-Backup account management is delivered by a separately installed private business extension. Its dashboard pane, account-management API, transfer setup and implementation are not included in the base MYKOS distribution. Existing customer backup data is preserved during core updates.
-
 ### Networking and VPNs
 
 The usual private bridge is `mykos-lan`, `192.168.22.0/24`; the physical LAN is a
@@ -395,7 +388,7 @@ deferred; this guide does not claim it was fixed. MYKOS-to-MYKOS peers are futur
 
 New native ID-specific containers use a 2 GiB Podman limit and a read-only cgroup
 mount; this is different from allocating RAM inside a QEMU VM. Native consoles
-use `su - root`; complete backup `/etc` mounts need their private PAM limits file.
+use `su - root` with the image’s own account and PAM configuration.
 VM runtime policy is 2048 MiB and captures must match the allocation. macOS
 installation temporarily uses more memory before runtime capture. Preserve the
 separate Windows guest-agent, Ubuntu serial and macOS SSH console paths.
@@ -500,7 +493,7 @@ From a full Git checkout, start with relevant tests:
 ```bash
 python -m pytest -q tests/test_api_identity.py
 python -m pytest -q tests/test_helpers.py tests/test_image_admin.py
-python -m pytest -q tests/test_backup_identity.py tests/test_backup_restore.py
+python -m pytest -q tests/test_instance_identifiers.py tests/test_snapshots.py
 node tests/test_container_actions.cjs
 ```
 
@@ -546,7 +539,6 @@ full bare-metal virtualization validation is a separate task.
 | New code has no effect | Which source/runtime copy and process are active | Editing RPM source does not automatically change deployed web files |
 | Install verify reports changes | Installer manifest versus operator edits | A failed checksum is not permission to overwrite the file |
 | Site VPN up, DNS/internet down | Default CHILD_SA, XFRM selectors, remote forwarding/NAT | Site SA alone does not prove full tunnel |
-| Console fails with backup restore | Instance-private `/etc` mounts and PAM limits | Fixing the shared backup in place can damage the customer data source |
 
 For approved host inspection, use bounded logs and status queries:
 

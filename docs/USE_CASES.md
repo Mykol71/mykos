@@ -59,10 +59,9 @@ application installation or restoration using the supported MYKOS workflow.
 2. **Prepare a compatible image.** Use the appropriate supported OS workflow,
    install the required application prerequisites, and verify that they start.
    Capture useful base-image changes before ending the base console session.
-3. **Prepare a separate working copy of the customer backup.** For supported
-   native Linux restores, MYKOS can compose the environment with selected backup
-   trees and reconcile accounts and numeric ownership. Those mounted trees are
-   writable: use a working copy when the original backup must remain unchanged.
+3. **Prepare application migration separately.** Use the guest OS and application
+   vendor’s supported tools to install software and migrate data. Validate account
+   ownership, permissions and service dependencies within the instance.
 4. **Create an ID-specific instance.** Give the rehearsal its own identity and
    network plan. Install or restore the application and configure its services.
    Keep test traffic away from live ordering, email, payment, or batch endpoints
@@ -89,7 +88,6 @@ needs of an old guest OS. Keep its network access appropriate to its role and
 maintain protected backups.
 
 **Read next:** [Images](IMAGE_BUILDS.md), [desktop and VM requirements](DESKTOPS.md),
-[backup composition](INSTALL_SERVICES.md#complete-customer-backup-mounts), and
 [networking](NETWORKING.md).
 
 ## 2. Rehearse an application upgrade before changing production
@@ -109,7 +107,7 @@ where supported, together with an application-appropriate backup of the data.
 **Acceptance check:** The upgrade works with representative data, restart is
 repeatable, and the team understands whether a data conversion can be reversed.
 An OS snapshot alone does not establish that an external database or directly
-mounted backup tree has been rolled back consistently.
+external mounted data has been recovered consistently.
 
 **Read next:** [Snapshots and lifecycle](DESKTOPS.md#persistent-lifecycle-and-container-snapshots)
 and [validation](VALIDATION.md).

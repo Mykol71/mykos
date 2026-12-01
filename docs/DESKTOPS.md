@@ -294,7 +294,7 @@ image reference is untagged only after deleting the saved files; other images an
 snapshots retain their references. CLI: `sudo mykos-snapshot delete CODE SNAPSHOT_ID`.
 The OS column shows labels such as macOS 15; Taken follows the chosen saved state.
 
-Snapshots appears immediately after the OS container panes, above rsync Backups.
+Snapshots appears immediately after the OS container panes, above Repositories.
 
 Host and native Linux root terminals open in a centered popup dialog. Close or Escape disconnects the terminal; the dashboard continues refreshing behind it. VM desktop console/login URLs retain their existing behavior.
 
@@ -340,7 +340,7 @@ and <https://packages.ubuntu.com/noble/amd64/isc-dhcp-client>.
 
 The red trash icon is separate from start, stop, and snapshot. Type the container
 ID to permanently remove the selected container and its own MYKOS-managed disks,
-writable layer and VPN settings. Images, rsync backups, external/shared mounts and
+writable layer and VPN settings. Images, external/shared mounts and
 intentional snapshots stay in place. Shared storage or unsafe paths block deletion
 before shutdown. Only administrators can use this operation; API details are in
 [API.md](API.md#delete-a-container-and-its-private-data). Stop keeps saved data.

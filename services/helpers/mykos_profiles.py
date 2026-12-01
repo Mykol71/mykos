@@ -9,24 +9,6 @@ def adapter(settings=None):
     return value
 
 
-def has_backup(shop, settings=None):
-    from mykos_backup_restore import available
-    return available(shop,runtime.config() if settings is None else settings)
-
-
-def mounts(shop, settings=None):
-    from mykos_backup_restore import mount_arguments
-    return mount_arguments(shop,runtime.config() if settings is None else settings)
-
-
-def services():
-    return ()
-
-
-def backup_type(path):
-    return 'rsync'
-
-
 def snapshot_vm_identity(current, source, replacement=None):
     """Optional edition adapter for identity-bound VM assignment metadata."""
     return {}

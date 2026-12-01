@@ -13,9 +13,9 @@ Local changes are not proof that a feature shipped. PXE provisioning is supplied
 <p><strong>Find your way:</strong> <a href="#repository-map">Code map</a> · <a href="#source-code-versus-installed-state">Installed state</a> · <a href="#one-request-from-click-to-completion">Request walkthrough</a> · <a href="#get-a-safe-local-development-environment">Local setup</a> · <a href="#how-to-make-a-change">Making changes</a> · <a href="#tests-and-what-they-establish">Tests</a> · <a href="#debug-by-locating-the-boundary-that-failed">Troubleshooting</a> · <a href="#from-a-change-to-an-installed-release">Release workflow</a></p>
 <h2 id="start-here">Start here</h2>
 <p>MYKOS makes a complete customer environment available from a prepared operating
-system and, where selected, an existing customer backup. It adds a browser and
+system. It adds a browser and
 API control plane to an operator toolkit built around rootful Podman, Linux
-systemd, native Linux containers, QEMU virtual machines, and customer backup and
+systemd, native Linux containers, QEMU virtual machines, and controlled image and
 repository workflows. It is a host management application with substantial root
 privileges behind it. It is not just a dashboard over disposable containers.</p>
 <p>The central design is <strong>prepare once, reuse captured state, keep each customer’s
@@ -65,11 +65,6 @@ constraints, not a claim that every file was created in the same development pas
 <td>Disk, RAM, devices and image metadata must agree; a disk-only substitute is not equivalent</td>
 </tr>
 <tr>
-<td>Customer backup composition</td>
-<td>Makes an existing customer environment usable without a full data copy</td>
-<td>Selected backup paths are mounted read/write; application writes can change the source backup</td>
-</tr>
-<tr>
 <td>Unprivileged web service plus root helpers</td>
 <td>Keeps HTTP processing separate from host mutation</td>
 <td>Every action needs HTTP authorization and narrow helper validation</td>
@@ -96,12 +91,12 @@ constraints, not a claim that every file was created in the same development pas
 </tr>
 <tr>
 <td>Separate authentication systems</td>
-<td>Separates humans, API consumers, guest accounts and backup transport</td>
+<td>Separates humans, API consumers, and guest accounts</td>
 <td>A browser session, API key, guest password and VPN PSK are not interchangeable</td>
 </tr>
 </tbody></table>
 <p>The owner has observed fast startup with compatible prepared state and available
-customer backups. There is no controlled benchmark in this guide. Measure on the
+prepared images. There is no controlled benchmark in this guide. Measure on the
 target hardware before promising a startup time or concurrency level.</p>
 <h2 id="repository-map">Repository map</h2>
 <p>Paths below are relative to the source root. File names are useful search targets;
@@ -168,11 +163,6 @@ they are not all standalone commands.</p>
 <td>Live snapshots</td>
 <td><code>mykos_snapshots.py</code>, <code>mykos_criu.py</code></td>
 <td>Native CRIU and VM state capture/restore</td>
-</tr>
-<tr>
-<td>Backup composition</td>
-<td><code>mykos_backup_restore.py</code>, <code>mykos_backup_identity.py</code>, <code>mykos_profiles.py</code></td>
-<td>Direct mounts and instance-only account reconciliation</td>
 </tr>
 <tr>
 <td>Networking</td>
@@ -312,11 +302,6 @@ by hand can make verification fail even if the app still runs.</p>
 <td>VM disks and startup state</td>
 <td><code>/home/mykos-vms</code></td>
 <td>Customer private disks and matching startup captures</td>
-</tr>
-<tr>
-<td>Customer backup</td>
-<td><code>/backups/backup-ID</code>, or configured <code>backup_root</code></td>
-<td>Live mounted data; not disposable test fixtures</td>
 </tr>
 <tr>
 <td>Native IPsec/private restore files</td>
@@ -522,8 +507,6 @@ and purge need dependency/ownership checks, not an image-name wildcard.</li>
 persistent container monitor down when the worker exits. Preserve this when
 refactoring process launching.</p>
 <h2 id="areas-where-a-plausible-change-can-break-customers">Areas where a plausible change can break customers</h2>
-<h3 id="backup-data-and-accounts">Backup data and accounts</h3>
-<p>Backup account management is delivered by a separately installed private business extension. Its dashboard pane, account-management API, transfer setup and implementation are not included in the base MYKOS distribution. Existing customer backup data is preserved during core updates.</p>
 <h3 id="networking-and-vpns">Networking and VPNs</h3>
 <p>The usual private bridge is <code>mykos-lan</code>, <code>192.168.22.0/24</code>; the physical LAN is a
 separate network. Native direct tunnels terminate in the guest namespace. Shared
@@ -539,7 +522,7 @@ deferred; this guide does not claim it was fixed. MYKOS-to-MYKOS peers are futur
 <h3 id="memory-and-consoles">Memory and consoles</h3>
 <p>New native ID-specific containers use a 2 GiB Podman limit and a read-only cgroup
 mount; this is different from allocating RAM inside a QEMU VM. Native consoles
-use <code>su - root</code>; complete backup <code>/etc</code> mounts need their private PAM limits file.
+use <code>su - root</code> with the image’s own account and PAM configuration.
 VM runtime policy is 2048 MiB and captures must match the allocation. macOS
 installation temporarily uses more memory before runtime capture. Preserve the
 separate Windows guest-agent, Ubuntu serial and macOS SSH console paths.</p>
@@ -619,7 +602,7 @@ formatting migration. Preserve <code>README.md</code> and the historical Word gu
 <p>From a full Git checkout, start with relevant tests:</p>
 <pre><code class="language-bash">python -m pytest -q tests/test_api_identity.py
 python -m pytest -q tests/test_helpers.py tests/test_image_admin.py
-python -m pytest -q tests/test_backup_identity.py tests/test_backup_restore.py
+python -m pytest -q tests/test_instance_identifiers.py tests/test_snapshots.py
 node tests/test_container_actions.cjs
 </code></pre>
 <p>For a planned release, use the broader regression suite on a compatible test host:</p>
@@ -703,11 +686,6 @@ full bare-metal virtualization validation is a separate task.</p>
 <td>Site VPN up, DNS/internet down</td>
 <td>Default CHILD_SA, XFRM selectors, remote forwarding/NAT</td>
 <td>Site SA alone does not prove full tunnel</td>
-</tr>
-<tr>
-<td>Console fails with backup restore</td>
-<td>Instance-private <code>/etc</code> mounts and PAM limits</td>
-<td>Fixing the shared backup in place can damage the customer data source</td>
 </tr>
 </tbody></table>
 <p>For approved host inspection, use bounded logs and status queries:</p>

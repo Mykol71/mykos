@@ -88,11 +88,11 @@ CPU, memory, disk and normalized load receive amber emphasis at 75% and red at
 90%, including legend highlights, point rings and a textual status message. Healthy
 100% availability counts do not trigger resource alerts. Gaps and unavailable
 readings remain visible instead of being interpolated across missing polls.
-Chart readings expire after 25 seconds. Backups and Repos remain in their own
+Chart readings expire after 25 seconds. Repositories remain in their own
 management panes and are excluded from the performance chart.
 
 The chart consumes the existing browser endpoints. API clients can retrieve the
-same current readings through `/mykos/api/v2/host/metrics`, `/backups`, `/repos`
+same current readings through `/mykos/api/v2/host/metrics` and `/repos`
 and `/nodes` under the API v2 prefix. `/host/history` exposes the retained
 one-hour recall history through read/admin API keys.
 
@@ -174,7 +174,6 @@ container and its mounts; enable it only when that access is intended.
 | `/var/lib/mykos/jobs/` | root, 0700; per-shop staging locks and job state |
 | `/var/lib/mykos-installer/installed.json` | root, 0600; managed file manifest |
 | `/var/backups/mykos-installer/` | root, 0700; rollback snapshots, archives 0600 |
-| `/backups/backup-SHOP/` | backup account; POS data, SSH access, subscriber marker |
 | `/var/www/html/` | host Apache content; repository mirrors and optional TSR copies |
 
 Application files are not writable by the web user. Only its data directory is

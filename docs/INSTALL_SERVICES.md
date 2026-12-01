@@ -23,7 +23,6 @@ It does not read the historical archive during installation.
   - [Idle image memory cleanup](#idle-image-memory-cleanup)
   - [Completed action refreshes and saved-image retries](#completed-action-refreshes-and-saved-image-retries)
 - [Native image builder prerequisite](#native-image-builder-prerequisite)
-- [Complete customer backup mounts](#complete-customer-backup-mounts)
   - [Optional installed Ookla internet speed collector](#optional-installed-ookla-internet-speed-collector)
 - [Browser login visibility](#browser-login-visibility)
 
@@ -171,12 +170,7 @@ sudo /path/to/new-mykos/bin/install install --public-origin https://mykos.exampl
 Do not run two installers concurrently. Each installation snapshots replaced files
 and previously absent destinations before changing code. Existing config, inventory,
 identity databases, POS state, customer backup data, and unrelated files are not
-replaced. An existing `/backups` symlink to a directory (for example,
-`/backups -> /home/backups`) is preserved without changing its destination,
-ownership, or permissions. Broken links are rejected. The Backup pane allows this
-root-controlled alias when its target and parents are trusted directories, while
-continuing to reject symlinks beneath individual backup accounts. The old
-installer’s recursive deletion behavior is not used. Duplicate
+replaced. External storage paths and their permissions are left untouched. Duplicate
 site-specific `mykos-*` collectors are not automatically disabled: inspect them and
 resolve duplicates explicitly. Existing accounts migrating from the old application
 default to nonadmin; promote intended admins before restarting it.
@@ -399,7 +393,7 @@ at-most-once behavior and Windows guest-agent prerequisites.
 Container actions refresh only the affected ID's inventory, details and resource
 rows at nice -5. VM startup publishes that row as soon as Podman is running,
 before memory restoration and ID-specific hooks finish. Host terminal/VPN completion refreshes host data without probing
-containers. Backup/repository actions reload only their own pane; privileged
+containers. Repository actions reload only their own pane; privileged
 listing work also runs at nice -5. Routine collector intervals are unchanged.
 
 After image capture and commit, builder removal allows up to five minutes for
@@ -431,55 +425,6 @@ Temporary copies adapt timesource and weak-dependency option spellings to that
 parser; saved kickstarts remain unchanged. Repository/package compatibility
 still has to succeed during the actual build. Changing repository URLs does not
 upgrade the local installer. Using an already built image is a separate path.
-
-## Complete customer backup mounts
-
-This section applies only with the separate licensed business extension.
-The public core does not supply application-backup restore or backup-account
-management; installing the core alone does not enable the workflow below.
-
-When native staging explicitly selects backup restore, available directories under
-`/backups/backup-ID` (or configured `backup_root`) bind directly read/write at
-configured application directories plus `/etc` and `/home`. This is live access to the backup
-set, not a copied restore. Application writes change that mounted data; preserve
-a separate recoverable backup before starting it. Missing paths are omitted;
-unsafe symlinks or paths outside the account directory are rejected.
-
-Existing backup account directories ending in `-ID` are recognized without changing
-their names or data. The directory basename remains the transport account excluded
-from the new guest's identity files. If several accounts match one ID, select the
-intended existing basename in root-owned `/etc/mykos/config.json`, for example:
-
-```json
-{"backup_root":"/srv/backups","backup_accounts":{"01234567":"archive-01234567"}}
-```
-
-An explicit selection must end with the same eight-digit ID. Ambiguous matches,
-symlink accounts and paths escaping the selected account are rejected. Peer copy
-and writable native snapshot recovery use the same selected backup directory,
-including a configured backup root. No account or backup directory is renamed.
-
-The helper creates the new stopped container, prepares only its mounted image
-root, then attaches the backup binds at start. Nested instance-private binds stored
-in `pos/.ID/.mykos-restore` keep `passwd`, `group`, `shadow`, `gshadow`, hostname,
-hosts, machine-id, fstab, crypttab, NetworkManager interface ownership and
-`security/limits.conf` separate from the complete backup `/etc`. Account and
-UID/GID reconciliation is confined to the new guest; it does not rewrite the
-host account databases or chown the backup. The old backup transport account's
-guest home/cron are removed from the prepared guest, not the source backup.
-
-Customer PAM limits are retained when supplied. Otherwise image defaults, or an
-empty valid limits file, remain available through the private bind so `su - root`
-can open a session. New native instances use `--memory=2g` and the read-only native
-cgroup mount. Check actual Podman limits for older instances rather than assuming
-an upgrade retroactively changes them. Native root terminals use `su - root`;
-VM consoles have their separate prerequisites in [networking](NETWORKING.md).
-
-Do not confuse these customer-data mounts with the installer's code/settings
-backup archive. A filesystem image commit does not include external mounted
-customer data. Preserve the backup set, instance-private identity files, VPN state,
-disks and intentional snapshots according to the intended recovery operation.
-
 
 ### Optional installed Ookla internet speed collector
 

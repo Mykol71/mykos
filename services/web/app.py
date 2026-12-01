@@ -533,8 +533,8 @@ from container_admin import invoke as mykos_stage_invoke
 from pydantic import StrictInt as MYKOSStageStrictInt, Field as MYKOSStageField
 
 class MYKOSStageRequest(MYKOSStageBaseModel):
+    model_config = {'extra':'forbid'}
     shop: str
-    restore: bool = False
     os: Optional[str] = None
     ram_mib: Optional[MYKOSStageStrictInt]=MYKOSStageField(default=None,ge=2048,le=65536,multiple_of=256)
 
@@ -570,7 +570,7 @@ def mykos_stage_start(data: MYKOSStageRequest, request: Request):
     mykos_stage_admin(request)
     origin(request)
     mykos_stage_valid(data.shop)
-    args = ["stage-start", data.shop, "yes" if data.restore else "no"]
+    args = ["stage-start", data.shop]
     if data.os is not None: args.append(data.os)
     if data.ram_mib is not None:
         if data.os is None:raise MYKOSStageHTTPException(400,'Select an EL VM OS for RAM selection')

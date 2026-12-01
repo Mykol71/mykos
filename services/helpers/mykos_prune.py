@@ -177,7 +177,7 @@ def plan():
             'remove_paths': [str(p) for p in paths],
             'podman_storage': {k: store.get(k) for k in ('graphRoot', 'runRoot', 'volumePath')},
             'preserve': ['MYKOS users, password hashes, roles, sessions and API keys',
-                         'rsync backup accounts/data', 'synced repositories', 'application/configuration/docs/RPMs'],
+                         'external data', 'synced repositories', 'application/configuration/docs/RPMs'],
             'irreversible': True}
 
 

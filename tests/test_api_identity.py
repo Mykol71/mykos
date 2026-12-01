@@ -420,15 +420,15 @@ def test_staging_os_choices_and_selection_through_browser_and_api(environment, m
     reader = login('reader', 'reader-password-123')
     assert reader.get('/api/web/stage-images').status_code == 200
     assert browser.get('/api/web/stage-images').json()['images'][0]['os'] == 'rh9'
-    payload = {'shop': '01234567', 'os': 'rh9', 'restore': False}
+    payload = {'shop': '01234567', 'os': 'rh9'}
     assert browser.post('/api/web/stage', headers={'Origin': 'https://testserver'}, json=payload).status_code == 200
     key = mykos_api_keys.create('staging-test', 'admin')
     client = TestClient(app.app, base_url='https://testserver')
     headers = {'X-MYKOS-API-Key': key}
     assert client.get('/api/v2/images', headers=headers).status_code == 200
     assert client.post('/api/v2/actions/stage', headers=headers, json=payload).status_code == 200
-    assert calls == [('stage-images',), ('stage-images',), ('stage-start', '01234567', 'no', 'rh9'),
-                     ('stage-images',), ('stage-start', '01234567', 'no', 'rh9')]
+    assert calls == [('stage-images',), ('stage-images',), ('stage-start', '01234567', 'rh9'),
+                     ('stage-images',), ('stage-start', '01234567', 'rh9')]
 
 
 def test_add_vpn_browser_and_api_permissions(api_dashboard, monkeypatch):

@@ -3,7 +3,7 @@ header{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;row-gap:4px
 footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{display:block;width:14px;height:20px;flex:0 0 14px}</style><header><span class="docs-brand"><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
 <span>MYKOS / DOCUMENTATION</span></span> · <a href="/mykos/">Dashboard</a> · <a href="/mykos/api/v2/docs">API</a></header><main><h1 id="users-passwords-roles-and-api-keys">Users, passwords, roles, and API keys</h1>
 <p><a href="README.html">Documentation index</a></p>
-<p>Browser accounts, API keys, and backup SSH accounts are three independent identity
+<p>Browser accounts and API keys are independent identity
 systems. Creating one does not create the others. All examples below run on the
 installed Linux host. Passwords are prompted on the terminal; do not pass them in
 command arguments. The root wrappers switch to the <code>mykosweb</code> account internally.</p>
@@ -15,7 +15,6 @@ command arguments. The root wrappers switch to the <code>mykosweb</code> account
 </ul>
 </li>
 <li><a href="#api-v2-keys">API v2 keys</a></li>
-<li><a href="#backup-ssh-keys">Backup SSH keys</a></li>
 <li><a href="#released-permission-boundary">Released permission boundary</a></li>
 <li><a href="#login-throttling-and-active-terminal-revocation">Login throttling and active terminal revocation</a></li>
 </ul>
@@ -79,12 +78,7 @@ needed. Deleting the final admin is permitted: a root operator can create anothe
 <td>Yes</td>
 </tr>
 <tr>
-<td>List backup accounts and repositories</td>
-<td>Yes</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Manage backup SSH accounts/keys/subscribers and repositories</td>
+<td>Manage repositories</td>
 <td>No</td>
 <td>Yes</td>
 </tr>
@@ -126,7 +120,7 @@ An <code>admin</code> key also permits Checkit, stage eligibility/status, stagin
 Keys are global to this host&#39;s API; there are no per-shop restrictions. Keys have
 no automatic expiration. API v2 operations accept only API keys; browser sessions
 do not authorize them. API keys do not authorize browser login or browser-session
-terminals. Admin keys can manage backup accounts/SSH keys/subscribers and repos,
+terminals. Admin keys can manage repositories,
 retrieve backed-up client keys, and open the separate API v2 terminal (when the
 host enables it). Read keys can inspect Host metrics and Backup/Repos inventories.</p>
 <p>Rotation is create–switch–verify–revoke:</p>
@@ -145,8 +139,6 @@ retained for compatibility but fresh installations do not generate this token. P
 API v2. If an existing integration requires it, create a random restricted token file
 as <code>mykosweb</code>, update that consumer, and replace the file to rotate it. Do not copy the
 historical archive&#39;s token. Legacy tokens have read-only access to monitor endpoints.</p>
-<h2 id="backup-ssh-keys">Backup SSH keys</h2>
-<p>Backup account management is delivered by a separately installed private business extension. Its dashboard pane, account-management API, transfer setup and implementation are not included in the base MYKOS distribution. Existing customer backup data is preserved during core updates.</p>
 <h2 id="released-permission-boundary">Released permission boundary</h2>
 <p>Business-specific integration is provided by a separately installed local extension.</p>
 <h2 id="login-throttling-and-active-terminal-revocation">Login throttling and active terminal revocation</h2>

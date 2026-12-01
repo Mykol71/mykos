@@ -11,7 +11,6 @@ import time
 import types
 
 import pytest
-import mykos_backup_restore as backup
 import mykos_repository_policy as policy
 import mykos_admin as admin
 import mykos_instance_transfer as transfer
@@ -21,88 +20,6 @@ import mykos_snapshots as snapshots
 
 ROOT=Path(__file__).resolve().parents[1]
 CODE='01234567'
-
-
-@pytest.fixture
-def account(tmp_path):
-    path=tmp_path/'backups'/('archive-'+CODE)
-    (path/'etc').mkdir(parents=True);(path/'home').mkdir()
-    return path,{'backup_root':str(path.parent)}
-
-
-def test_existing_backup_discovered_without_renaming(account):
-    path,settings=account
-    assert backup.directory(CODE,settings)==path
-    assert backup.available(CODE,settings)
-    assert backup.directory('87654321',settings) is None
-    assert backup.mount_pairs(CODE,settings)==[(path/'etc','/etc'),(path/'home','/home')]
-
-
-def test_duplicate_backup_accounts_require_explicit_selection(account):
-    path,settings=account
-    (path.parent/('backup-'+CODE)).mkdir()
-    with pytest.raises(ValueError,match='Multiple'):backup.directory(CODE,settings)
-    settings['backup_accounts']={CODE:path.name}
-    assert backup.directory(CODE,settings)==path
-    settings['backup_accounts'][CODE]='missing-'+CODE
-    assert backup.directory(CODE,settings) is None
-
-
-@pytest.mark.parametrize('name',['../archive-01234567','archive-87654321','/archive-01234567','--01234567',None])
-def test_explicit_backup_selection_rejects_unsafe_or_wrong_id(account,name):
-    _,settings=account;settings['backup_accounts']={CODE:name}
-    with pytest.raises(ValueError):backup.directory(CODE,settings)
-
-
-def test_backup_identity_and_source_are_preserved(account,tmp_path,monkeypatch):
-    path,settings=account;guest=tmp_path/'guest';(guest/'etc').mkdir(parents=True)
-    user=path.name
-    passwd=f'root:x:0:0:root:/root:/bin/bash\nalice:x:1001:1001:User:/home/alice:/bin/bash\n{user}:x:1004:1004:Backup:/home/{user}:/bin/bash\n'
-    group=f'root:x:0:\nalice:x:1001:\n{user}:x:1004:\n'
-    for root in (path,guest):
-        for name,value in {'passwd':passwd,'group':group,'shadow':f'alice:*:::::::\n{user}:*:::::::\n','gshadow':f'alice:*::\n{user}:*::\n'}.items():(root/'etc'/name).write_text(value)
-    (guest/'home'/user).mkdir(parents=True);(guest/'home'/user/'obsolete').write_text('guest only')
-    before={str(p.relative_to(path)):p.read_bytes() for p in path.rglob('*') if p.is_file()}
-    def apply(root,plan):
-        for name,text in plan['files'].items():(root/'etc'/name).write_text(text)
-        return plan['summary']
-    monkeypatch.setattr(backup.identity,'apply',apply)
-    monkeypatch.setattr(backup.os,'chown',lambda *a:None)
-    backup.prepare(CODE,settings,guest,CODE+'.example')
-    assert user not in (guest/'etc/passwd').read_text()
-    assert 'alice:x:1001:' in (guest/'etc/passwd').read_text()
-    assert not (guest/'home'/user).exists()
-    assert before=={str(p.relative_to(path)):p.read_bytes() for p in path.rglob('*') if p.is_file()}
-
-
-def test_existing_backup_mount_used_by_copy_and_restore(account,tmp_path,monkeypatch):
-    path,settings=account
-    monkeypatch.setattr(runtime,'config',lambda:settings)
-    monkeypatch.setattr(transfer.vm,'POS',tmp_path/'pos')
-    monkeypatch.setattr(containers,'unshared',lambda *a:None)
-    monkeypatch.setattr(containers,'all_containers',lambda:[])
-    state={'Id':'fixture','Config':{'Labels':{}},'Mounts':[{'Type':'bind','Source':str(path/'home'),'Destination':'/home','RW':True}]}
-    assert transfer.native_mounts(CODE,state)==[{'source':str(path/'home'),'destination':'/home','rw':True}]
-    assert snapshots.native_restore_allowed(CODE,path/'home',state)
-    assert not snapshots.native_restore_allowed('87654321',path/'home',state)
-    assert not snapshots.native_restore_allowed(CODE,tmp_path,state)
-    outside=tmp_path/'outside';outside.mkdir();(path/'escape').symlink_to(outside)
-    assert not backup.managed_path(CODE,path/'escape',settings)
-    assert not snapshots.native_restore_allowed(CODE,path/'escape',state)
-
-
-def test_backup_account_symlink_is_never_discovered(tmp_path):
-    root=tmp_path/'backups';root.mkdir();outside=tmp_path/'other';outside.mkdir()
-    (root/('archive-'+CODE)).symlink_to(outside)
-    with pytest.raises(ValueError,match='symlink'):backup.directory(CODE,{'backup_root':str(root)})
-
-
-def test_private_and_volume_restore_do_not_require_backup_configuration(tmp_path,monkeypatch):
-    monkeypatch.setattr(snapshots.vm,'POS',tmp_path/'pos')
-    monkeypatch.setattr(runtime,'config',lambda:pytest.fail('Unrelated backup configuration read'))
-    assert snapshots.native_restore_allowed(CODE,tmp_path/'pos'/('.'+CODE)/'data',{})
-    volume=tmp_path/'volume'
-    assert snapshots.native_restore_allowed(CODE,volume,{'Mounts':[{'Type':'volume','Source':str(volume)}]})
 
 
 def repo(root,name):

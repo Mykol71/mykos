@@ -145,8 +145,8 @@ def test_helper_allowlist_and_stage_protocol(tmp_path,monkeypatch):
     for args in (['exec','01234567','id'],['logs','01234567','extra'],['stage-start','01234567','$(id)'],['stop-pos','--all']):
         with pytest.raises(ValueError):module.dispatch(args)
     assert not calls
-    result=module.dispatch(['stage-start','01234567','no'])
-    assert result['state']=='queued' and result['restore'] is False
+    result=module.dispatch(['stage-start','01234567'])
+    assert result['state']=='queued'
     assert calls==[['/usr/bin/systemctl','start','--no-block','mykos-stage@01234567.service']]
     assert (tmp_path/'01234567.json').exists()
 
@@ -156,7 +156,7 @@ def test_stage_launcher_rejects_bad_config_before_host_commands(monkeypatch):
     monkeypatch.setattr(module.vm,'locked',nullcontext)
     monkeypatch.setattr(module,'config',lambda:{'stage_image':'--privileged','network_device':'eth0'})
     monkeypatch.setattr(module,'run',lambda *args,**kw:pytest.fail('Must reject before executing host commands'))
-    with pytest.raises(ValueError):module.stage('01234567','no')
+    with pytest.raises(ValueError):module.stage('01234567')
 
 
 def test_terminal_starts_root_login_in_validated_container(monkeypatch):
@@ -217,16 +217,16 @@ def test_selected_os_is_saved_and_passed_to_worker(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(module, 'run', lambda args, **kwargs: calls.append(args) or 'ready')
     for os_name in ('rh10', '--privileged', '../rh9', ''):
-        with pytest.raises(ValueError, match='Select an OS'):
-            module.dispatch(['stage-start', '01234567', 'no', os_name])
+        with pytest.raises(ValueError, match='Select an OS|Invalid OS selection'):
+            module.dispatch(['stage-start', '01234567', os_name])
     assert calls == []
-    result = module.dispatch(['stage-start', '01234567', 'no', 'rh9'])
+    result = module.dispatch(['stage-start', '01234567', 'rh9'])
     assert result['os'] == 'rh9' and result['image'] == 'sha256:abc123'
     import mykos_refresh
     signals=[]
     monkeypatch.setattr(mykos_refresh,'lifecycle',lambda shop,operation,**kw:signals.append((shop,operation)) or True)
     module.worker('01234567')
-    assert ['/usr/local/sbin/mykos-stage-pos', '01234567', 'no', 'sha256:abc123'] in calls
+    assert ['/usr/local/sbin/mykos-stage-pos', '01234567', 'sha256:abc123'] in calls
     assert not any('collect-' in str(call) for call in calls)
 
 
@@ -246,7 +246,7 @@ def test_stage_uses_selected_image_instead_of_default(tmp_path, monkeypatch, dev
     calls = []
     monkeypatch.setattr(module, 'run', lambda args, **kwargs: calls.append(args) or 'new-container-id')
     monkeypatch.setattr(mykos_runtime, 'run', lambda *args, **kwargs: '8.8.8.8 dev enp2s0 src 192.168.222.5')
-    module.stage('01234567', 'no', 'sha256:abc123')
+    module.stage('01234567', 'sha256:abc123')
     create = next(args for args in calls if args[:2] == [module.PODMAN, 'run'])
     assert create[-2:] == ['sha256:abc123', '/sbin/init']
     assert 'localhost/old' not in create

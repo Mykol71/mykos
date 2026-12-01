@@ -97,7 +97,7 @@ the installation input; this page explains the major components.
 | [Netavark](https://github.com/containers/netavark) · [CNI plugins](https://github.com/containernetworking/plugins) | Podman networking backends, depending on the host configuration |
 | [NetworkManager](https://networkmanager.dev/) | Host/guest network configuration and compatibility with managed interfaces |
 | [OpenSSH](https://www.openssh.org/) | Remote administration and SSH-based guest access |
-| [rsync](https://rsync.samba.org/) | Backup transfer and synchronization |
+| [rsync](https://rsync.samba.org/) | Filesystem copying for snapshots and synchronization |
 | [OpenSSL](https://www.openssl.org/) | TLS certificates and cryptographic tooling |
 | [Certbot](https://certbot.eff.org/) · [Let's Encrypt](https://letsencrypt.org/) | Optional trusted domain certificate issuance and renewal |
 | [firewalld](https://firewalld.org/) · [SELinux Project](https://github.com/SELinuxProject/selinux) | Host firewall and mandatory-access-control infrastructure |

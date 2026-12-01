@@ -9,9 +9,9 @@ Historical implementation baseline: 1.5.20261024-146; later qualification notes 
 
 Performance became a central engineering goal of MYKOS: get a complete customer environment ready quickly, then keep management and monitoring from getting in its way. The target is a usable system with its services, accounts, customer configuration, data, and connectivity intact. A fast container launch is only one part of that result.
 
-The main gains came from changing when work happens. Prepare and boot an OS once, preserve the state that can be reused, compose an available backup into that prepared runtime, and collect shared observations instead of repeatedly entering guests. Keep expensive installation work in a recoverable preparation pipeline. Make image edits reusable through the GUI. Network correctness and coordinated capture make those shortcuts dependable.
+The main gains came from changing when work happens. Prepare and boot an OS once, preserve the state that can be reused, collect shared observations instead of repeatedly entering guests. Keep expensive installation work in a recoverable preparation pipeline. Make image edits reusable through the GUI. Network correctness and coordinated capture make those shortcuts dependable.
 
-This account follows those milestones and the difficult problems behind them. The project owner's experience is that the system is exceptionally responsive, including customer-backup workflows that become usable in seconds. Those are observed outcomes; comparable cold/warm and concurrent-load benchmarks remain future measurement work.
+This account follows those milestones and the difficult problems behind them. The project owner's experience is that the system is exceptionally responsive. Those are observed outcomes; comparable cold/warm and concurrent-load benchmarks remain future measurement work.
 
 “Whole-instance” is the managed unit. Native Linux system containers run a complete userspace sharing the host kernel; Windows, macOS, Ubuntu, Fedora GNOME and Android environments use QEMU-backed VMs inside Podman wrappers. Their execution and isolation models remain distinct.
 
@@ -20,7 +20,6 @@ This account follows those milestones and the difficult problems behind them. Th
 | Milestone | Work removed from the repeated path |
 | --- | --- |
 | Reuse already-booted state | Avoid repeating supported VM boot and initialization work; restore paired memory, device, and disk state. |
-| Restore the customer environment from an available Linux backup | Avoid rebuilding accounts, passwords, ownership, and customer setup manually or copying every data tree before startup. |
 | Edit and capture images through the GUI | Reuse an existing prepared environment for changes instead of reinstalling the OS for each iteration. |
 | Pipeline unattended image preparation | Complete provisioning once, retain stage progress and completed captures, and recover from late failures. |
 | Observe from the host and share collected state | Avoid repeated guest polling commands for each dashboard/API consumer; publish timestamped observations. |
@@ -41,22 +40,6 @@ Creation gives each customer ID private storage. A one-time restore request star
 **The tradeoff.** Memory/device state imposes compatibility and storage requirements. It is not a portable replacement for every cold boot, and external sessions or mounted data can change while a capture is retained. Native Linux checkpoints use CRIU separately; the QEMU result must not be generalized to all native containers.
 
 **Performance consequence.** Installation and supported boot preparation move out of the repeated creation path; restore and readiness remain real costs.
-
-## 2. A Linux backup became a working customer system in seconds
-
-**The objective.** Bring an available Linux backup into a usable environment with customer accounts, passwords, file ownership, application data, and configuration already in place. The observed result was restoration in seconds for the tested workflow, instead of manually rebuilding the customer's setup. The important engineering contribution is the composition process that makes that possible.
-
-**The obstacle.** A backup contains numeric identities and configuration inherited from another machine. Base-image users can collide with customer UIDs or GIDs. A complete customer `/etc` can also replace settings needed by the new runtime; inherited PAM limits exposed this when restored consoles could not follow the expected login path. Copying files alone did not recreate a working system.
-
-**The resolution.** Start with a compatible prepared Linux OS, read the backup account databases, preserve customer numeric identities, and relocate conflicting image accounts within the instance. Reconcile `passwd`, `group`, `shadow`, and `gshadow` into private runtime files before binding the customer trees. Existing customer password hashes can remain usable without asking an operator to recreate those passwords. Root credentials follow the base-image policy; they are not blindly replaced by the backup. Accounts without usable shadow entries are handled explicitly, including locking when required.
-
-Customer data keeps its numeric ownership rather than undergoing a wholesale ownership rewrite. Private machine settings supply the new runtime's hostname, machine identity, selected boot settings, and PAM configuration. Compatible customer paths are mounted directly, avoiding a mandatory full data copy before startup. Together these steps preserve the customer environment while keeping the new instance's identity explicit.
-
-**Why it can take seconds.** OS preparation has already happened, and the backup is already available. The critical path becomes configuration/account reconciliation, mounts, and instance startup. This is an operator-observed outcome, not a timed guarantee or a claim that transferring an arbitrary backup, installing its OS, or validating every application takes seconds. OS compatibility, storage latency, data preparation, and application recovery still matter.
-
-**The tradeoff and lesson.** Direct mounts are writable live data. Use a working copy when the recovery source must remain unchanged, and coordinate application protection with external writers. The recoverable unit is the customer system's data plus identities plus configuration on a compatible runtime. This is the clearest reason that preserving a whole environment can matter more than repackaging its individual services.
-
-**Performance consequence.** Direct composition removes the mandatory full-copy step and reuses the customer setup instead of reconstructing it.
 
 ## 3. GUI image editing shortened the preparation loop
 
@@ -208,7 +191,6 @@ Use application-ready time as the main startup endpoint: the required customer s
 | Question | Measurement that can answer it |
 | --- | --- |
 | How much boot work does warm restore avoid? | Compare cold boot, persisted warm restore, and access to an already-running instance on the same OS, RAM, storage, and host. |
-| How quickly does a customer backup become useful? | Start with an available compatible backup; time reconciliation, mounts, startup, and the first successful customer-service check. Report transfer/preparation separately. |
 | Does the dashboard affect the workload? | Compare application latency/throughput with normal observation enabled and disabled; record collection CPU, I/O, frequency, and data freshness. |
 | What happens as instance count grows? | Run concurrent starts and steady workloads; report throughput, readiness failures, resource pressure, and median and tail latency across repeated runs. |
 | Is the faster path dependable? | Recheck addresses after interface recreation and delayed manager activity; test DNS/VPN recovery and restore real snapshots with application-data checks. |
@@ -260,7 +242,6 @@ This account uses the released source, recorded incident/validation notes, and t
 | Stable guest addresses | `mykos_network.py`, `mykos-podman-nm.conf`; recorded live IP-loss repair and delayed checks |
 | DNS and shared VPNs | `pos/vpn-updown`, `mykos_vpn_gateway.py`, `mykos_vpn_host.py`; isolated packet-test records |
 | GUI editing lifecycle | `mykos_base_session.py`, image/base console handlers; recorded capture-before-logout and reset tests |
-| Backup composition | `mykos_backup_identity.py`, `mykos_backup_restore.py`, `mykos-stage-pos` |
 | Consistent snapshots | `mykos_snapshots.py`, `mykos_criu.py`; compatibility preflight and post-dump hook |
 | Installation pipeline | `mykos_image_build.py`; `mykos_vm.py` pending-capture and commit paths; OS bootstrap callbacks |
 | Image build boundaries | Generated kickstart preparation; macOS account/bootstrap scripts and recorded clone checks |

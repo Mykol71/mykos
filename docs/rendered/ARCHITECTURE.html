@@ -81,10 +81,10 @@ Labels toggle individual lines, and pointer or keyboard inspection shows samples
 90%, including legend highlights, point rings and a textual status message. Healthy
 100% availability counts do not trigger resource alerts. Gaps and unavailable
 readings remain visible instead of being interpolated across missing polls.
-Chart readings expire after 25 seconds. Backups and Repos remain in their own
+Chart readings expire after 25 seconds. Repositories remain in their own
 management panes and are excluded from the performance chart.</p>
 <p>The chart consumes the existing browser endpoints. API clients can retrieve the
-same current readings through <code>/mykos/api/v2/host/metrics</code>, <code>/backups</code>, <code>/repos</code>
+same current readings through <code>/mykos/api/v2/host/metrics</code> and <code>/repos</code>
 and <code>/nodes</code> under the API v2 prefix. <code>/host/history</code> exposes the retained
 one-hour recall history through read/admin API keys.</p>
 <p>The host row below the graph uses the container row&#39;s typography, columns and icon
@@ -196,10 +196,6 @@ container and its mounts; enable it only when that access is intended.</p>
 <tr>
 <td><code>/var/backups/mykos-installer/</code></td>
 <td>root, 0700; rollback snapshots, archives 0600</td>
-</tr>
-<tr>
-<td><code>/backups/backup-SHOP/</code></td>
-<td>backup account; POS data, SSH access, subscriber marker</td>
 </tr>
 <tr>
 <td><code>/var/www/html/</code></td>

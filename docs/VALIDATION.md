@@ -257,7 +257,7 @@ also remains a historical edition; current task guides take precedence.
 
 Source review covered VPN prompts/configuration/hooks, host and guest namespace
 boundaries, shared policy/firewall ownership, DNS, SA detection, reconnect/removal,
-backup/private identity mounts, PAM/cgroup fixes, generated kickstarts, console
+instance-private mounts, PAM/cgroup fixes, generated kickstarts, console
 capture/reset semantics, setup/bootstrap, RPM target selection and cookie behavior.
 The unpublished PXE development tree was excluded.
 

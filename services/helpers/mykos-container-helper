@@ -2,13 +2,13 @@
 """Socket-activated root operations, or an isolated staging worker."""
 import fcntl
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import time
 import socket
-import mykos_profiles as profile
 from mykos_runtime import (JOBS, PODMAN, config, connection, containers, job, request,
                          run, save_job, instance_id, stage_images, target, network_device)
 
@@ -35,7 +35,7 @@ def stage_check(shop):
     device = network_device(cfg)
     from mykos_vm import record_path
     return {'shop':shop, 'exists':any(x['shop']==shop for x in containers()), 'desktop': record_path(shop).is_file(),
-            'active':active(shop), 'backup':profile.has_backup(shop, cfg),
+            'active':active(shop),
             'configured':True, 'network_device':device}
 
 def _dispatch(args):
@@ -197,7 +197,7 @@ def _dispatch(args):
     if action in ('list','diskfree'):
         if len(args)!=1: raise ValueError('Unexpected arguments')
         if action=='list': return containers()
-        usage = shutil.disk_usage('/backups')
+        usage = shutil.disk_usage('/')
         return {'free': '%.1f GiB' % (usage.free/1024**3), 'free_bytes':usage.free,
                 'used_bytes':usage.used, 'total_bytes':usage.total}
     if action not in ('logs','top','ipsec','checkit','stage-check','stage-status','stage-start','start-pos','snapshot-pos','restore-snapshot','delete-snapshot','stop-pos','start-vpn','stop-vpn'):
@@ -206,7 +206,7 @@ def _dispatch(args):
         from mykos_snapshots import read_snapshot
         if len(args)!=3:raise ValueError('Expected ID and snapshot')
         read_snapshot(instance_id(args[1]),args[2],allow_deleting=action=='delete-snapshot')
-    if (action == 'stage-start' and len(args) not in (3, 4, 5)) or (action not in ('stage-start','restore-snapshot','delete-snapshot') and len(args) != 2):
+    if (action == 'stage-start' and len(args) not in (2, 3, 4)) or (action not in ('stage-start','restore-snapshot','delete-snapshot') and len(args) != 2):
         raise ValueError('Wrong argument count')
     shop = instance_id(args[1])
     if action=='stage-check': return stage_check(shop)
@@ -264,12 +264,12 @@ def _dispatch(args):
                 except Exception:
                     value.update(state='failed',output='Could not start worker');save_job(shop,value);raise
                 return value
-            if args[2] not in ('yes','no'): raise ValueError('Restore must be yes or no')
+            if len(args)>2 and not re.fullmatch(r'[a-z0-9][a-z0-9._-]*',args[2]):raise ValueError('Invalid OS selection')
             check=stage_check(shop)
             if check['exists'] and not check['desktop']: raise ValueError('Container already exists')
             from mykos_runtime import require_container_capacity
             require_container_capacity(target(shop) if check['exists'] and check['desktop'] else None)
-            selected_os = args[3] if len(args) >= 4 else None
+            selected_os = args[2] if len(args) >= 3 else None
             image = config().get('stage_image')
             if selected_os is not None:
                 matches = [item for item in stage_images() if item['os'] == selected_os]
@@ -279,17 +279,15 @@ def _dispatch(args):
             from mykos_vm import VERSIONS, read
             desktop_os = selected_os if selected_os in VERSIONS else None
             requested_ram=None
-            if len(args)==5:
+            if len(args)==4:
                 import mykos_vm as allocation
-                if selected_os not in allocation.EL_VM_PROFILES or not args[4].isascii() or not args[4].isdigit():raise ValueError('RAM selection requires a new EL VM and integer MiB')
-                requested_ram=allocation.image_memory(selected_os,int(args[4]))
+                if selected_os not in allocation.EL_VM_PROFILES or not args[3].isascii() or not args[3].isdigit():raise ValueError('RAM selection requires a new EL VM and integer MiB')
+                requested_ram=allocation.image_memory(selected_os,int(args[3]))
                 if check['exists'] and requested_ram!=allocation.runtime_memory(read(shop)):raise ValueError('Existing instance RAM size is fixed for its saved memory state')
             if check['desktop'] and not desktop_os: raise ValueError('Select the existing desktop OS to resume')
             if desktop_os:
-                if args[2] == 'yes': raise ValueError('Application restore is only supported for native Linux containers')
                 if not read(desktop_os)['ready']: raise ValueError('Finish and capture this OS image in the text admin menu first')
-            if args[2]=='yes' and not check['backup']: raise ValueError('Configured application backup missing')
-            value={'shop':shop,'state':'queued','restore':args[2]=='yes','os':selected_os,'desktop_os':desktop_os,'image':image,'output':'','updated_at':int(time.time())}
+            value={'shop':shop,'state':'queued','os':selected_os,'desktop_os':desktop_os,'image':image,'output':'','updated_at':int(time.time())}
             if requested_ram is not None:value['ram_mib']=requested_ram
             save_job(shop,value)
             try: run(['/usr/bin/systemctl','start','--no-block','mykos-stage@'+shop+'.service'])
@@ -373,7 +371,8 @@ def worker(shop):
                 import mykos_linux as lifecycle
             output=json.dumps(getattr(lifecycle,operation)(shop))
         else:
-            command = ['/usr/local/sbin/mykos-stage-pos',shop,'yes' if value.get('restore') else 'no']
+            if value.get('restore'):raise ValueError('Unsupported staging request')
+            command = ['/usr/local/sbin/mykos-stage-pos',shop]
             if value.get('desktop_os'):
                 command = ['/usr/local/sbin/mykos-desktop', shop, value['desktop_os']]
                 if value.get('ram_mib') is not None:

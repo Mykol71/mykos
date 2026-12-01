@@ -15,7 +15,7 @@
 %global __brp_mangle_shebangs %{nil}
 Name: mykos
 Version: 1.5.20261024
-Release:        306%{?dist}
+Release:        307%{?dist}
 Summary: MYKOS infrastructure dashboard and operator toolkit
 License: LicenseRef-MYKOS-Free-Use-1.0 AND MIT AND BSD-2-Clause AND GPL-2.0-only AND CC0-1.0 AND LicenseRef-Vendor-Assets
 URL: https://myk.sh/mykos/
@@ -116,6 +116,9 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %dir %attr(0750,root,mykosweb) /opt/mykos-web
 
 %changelog
+* Tue Dec 01 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-307
+- Remove account-backup management and restore from the public application.
+
 * Tue Dec 01 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-306
 - Use consistent instance identifiers across CLI, API, templates and setup hooks.
 
@@ -340,7 +343,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 - Preserve operator text, original Word guide and release144 installer procedures
 
 * Wed Oct 28 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-144
-- Restore backup consoles and native container memory accounting
 - Exclude firmware and prevent image builds from blocking host logins
 - Default to IP access; make domain HTTPS opt-in and print the verified app URL
 - Add an EL10 RPM target using Python 3 and Netavark
@@ -383,7 +385,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 - Remove leading separators from all pane headings
 
 * Mon Oct 26 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-69
-- Shorten the backup pane and navigation label to rsync
 
 * Mon Oct 26 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-68
 - Add one-command unattended Ubuntu, Windows and macOS image builds and API operations
@@ -410,7 +411,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 - Clear successful container creation output automatically; retain errors
 
 * Sun Oct 25 2026 Mike Green <mgreen@myk.sh> - 1.5.20261024-59
-- Align host, all container families and rsync backups on shared fixed columns
 
 * Sun Oct 25 2026 Mike Green <mgreen@myk.sh> - 1.5.20261024-58
 - Preserve full RedHat minor versions using build labels and cached host image metadata
@@ -478,7 +478,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 - Use uniform gaps between all panes and between pane headings and content.
 
 * Sun Oct 25 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-39
-- Tighten the space before the rsync Backups heading.
 
 * Sun Oct 25 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-38
 - Add the leading grey footer separator before the contact email.
@@ -488,7 +487,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 - Keep host uptime in the host status row.
 
 * Sun Oct 25 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-36
-- Add a blank line above rsync Backups regardless of snapshot pane visibility.
 - Remove kernel information from the dashboard footer.
 
 * Sun Oct 25 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-35
@@ -499,7 +497,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 
 * Sun Oct 25 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-33
 - Replace the text-menu purge with a confirmed complete container-state reset.
-- Preserve browser/API identities, rsync backups, repositories and installed sources.
 
 * Sun Oct 25 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-32
 - Add a distinct confirmed container-delete action and admin API endpoint.
@@ -568,7 +565,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 - Add admin-only scheduled host/Linux shell and Windows guest PowerShell jobs.
 
 * Sun Oct 25 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-15
-- Rename the backup pane, navigation and notes labels to rsync Backups.
 
 * Sat Oct 24 2026 MYKOS Maintainers <mgreen@myk.sh> - 1.5.20261024-14
 - Display full OS names and snapshot capture date/time; add explicit snapshot deletion to UI/API.

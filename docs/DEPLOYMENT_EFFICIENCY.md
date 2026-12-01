@@ -15,7 +15,7 @@ The savings opportunity continues after deployment. Teams can use separate envir
 
 ## How the savings happen
 
-MYKOS is designed to make a complete customer environment available quickly and keep it responsive. Its business value comes from reducing repeated preparation, shortening the path from an available backup to a usable system, and making multiple environments easier to operate from one management model.
+MYKOS is designed to make a complete customer environment available quickly and keep it responsive. Its business value comes from reducing repeated preparation, shortening the path from a prepared image to a usable instance, and making multiple environments easier to operate from one management model.
 
 The opportunity is independent of the customer's industry: spend less time rebuilding, configuring, diagnosing, and recovering the same computing environment. A store, remote office, professional-services business, workshop, or administrative team may use different applications, but can share those infrastructure needs. Fit depends on the workload, devices, connectivity, and access model rather than the business label.
 
@@ -28,7 +28,6 @@ These are savings mechanisms grounded in the implementation, not a measured retu
 | Deployment area | Work MYKOS can reduce and the associated cost |
 | --- | --- |
 | OS and application-environment preparation | Reuse installed images and supported warm state instead of repeating installation and boot preparation. Reduce staging labor and elapsed lead time. |
-| Customer setup and migration | Compose a compatible available Linux backup with accounts, password hashes, ownership, data, and configuration. Reduce manual reconstruction and mandatory full-copy work. |
 | Image customization | Edit a prepared image through the GUI, capture useful changes, and reset the working base. Reduce reinstall cycles and accidental configuration drift. |
 | Unattended staging | Pipeline installation, provisioning, validation, and capture; retain completed work on supported retries. Reduce technician supervision and repeated failed stages. |
 | Pre-opening testing | Create ID-specific environments for rehearsal and support. Find compatibility and configuration problems before they consume a live store's deployment window. |
@@ -36,7 +35,6 @@ These are savings mechanisms grounded in the implementation, not a measured retu
 | Server and desktop provisioning | Manage supported native and VM-backed environments through common lifecycle controls. Reduce tool switching and repeated administration. |
 | Cutover and recovery | Start from prepared state and retain intentional recovery points. Reduce rebuilding and diagnosis time; shorten downtime where application recovery succeeds. |
 | Customer self-service | Give authorized customers a guided way to view status, perform checks, and use permitted lifecycle controls. Reduce routine tickets and waiting where the access model supports it. |
-| Remote support | Reproduce a customer's environment from a suitable backup and use remote consoles. Reduce repeated information gathering and some avoidable visits. |
 | Monitoring and integration | Publish shared host-side observations through the dashboard and API. Reduce repeated guest polling and custom integration work for each environment. |
 | Updates and maintenance | Use signed control-plane packages while preserving customer runtime state. Reduce custom update steps and unnecessary environment recreation. |
 | Repeated rollout and expansion | Reuse the preparation, image, and operating process for subsequent stores or branches. Reduce per-site engineering effort while retaining explicit customer identity. |
@@ -45,13 +43,11 @@ These are savings mechanisms grounded in the implementation, not a measured retu
 
 **Prepare once, reuse many times.** Unattended preparation creates a reusable installed environment. Supported VM captures also preserve matching memory and device state, allowing subsequent instances to avoid repeating the complete guest boot path. The financial benefit is less repeated work on each deployment. Preparing, refreshing, and validating the reference images still has a cost that should be spread over the deployments that use them.
 
-**Bring the customer's setup forward.** For compatible native Linux restores, MYKOS reconciles customer accounts and numeric ownership, prepares private runtime settings, and mounts the available customer trees. Existing customer password hashes can remain usable under the account policy; root credentials follow the image policy. This can avoid rebuilding accounts, permissions, and application setup by hand. Operator-observed restore workflows became usable in seconds when the OS and backup were already prepared. Backup transfer, compatibility work, and application checks are separate activities.
 
 **Shorten the customization loop.** An engineer can open a prepared image in the GUI, make a change, capture it before exit, and let disconnect reset uncaptured edits. New instances use the captured image; existing customer instances retain their own disks. The saving is a shorter test-and-refine cycle with less accidental carryover. The workflow still needs release discipline and a way to reproduce important changes later.
 
 **Reduce supervised installation time.** Build workers carry out OS-specific preparation and use callback/readiness stages before capture and commit. Supported retries preserve completed capture/commit work instead of starting everything again. Count hands-on technician time separately from unattended elapsed time: a build running for an hour without supervision is not an hour of labor saved unless the old workflow required that labor.
 
-**Move failure discovery earlier.** A customer-specific rehearsal can test application startup, logins, data permissions, connectivity, and a recovery procedure before the store depends on them. The potential saving is avoided cutover rework. Use an appropriate working copy: directly mounted backup trees are writable, so a rehearsal must not accidentally modify the source that must be preserved.
 
 ## During rollout and ongoing operation
 
@@ -59,9 +55,8 @@ These are savings mechanisms grounded in the implementation, not a measured retu
 
 **Operate server and desktop environments together.** Where centrally hosted desktops fit the applications and devices, MYKOS can manage server and supported desktop instances from one host and control surface. That may reduce separate staging and management effort. Browser-based access can simplify some access arrangements. It does not make local POS terminals, payment devices, scanners, printers, network links, or their validation disappear.
 
-**Recover useful service sooner.** Warm restoration and customer-backup composition can reduce OS reconstruction work. Intentional snapshots provide retained recovery points for supported state. Downtime savings depend on the application and its data becoming usable, including external dependencies and any data reconciliation. A running container is not by itself a recovered store. Routine backups, protected copies, capacity, and restore testing remain necessary.
+**Recover useful service sooner.** Warm image restoration can reduce OS reconstruction work. Intentional snapshots provide retained recovery points for supported state. Downtime savings depend on the application and its data becoming usable, including external dependencies and any data reconciliation. A running container is not by itself a recovered store. Routine backups, protected copies, capacity, and restore testing remain necessary.
 
-**Give support a reproducible environment.** A compatible customer backup can become a support or migration instance rather than a collection of files an engineer must interpret manually. That can reduce time spent rebuilding the same issue, improve handoffs, and make remote diagnosis practical. Count fewer visits only where the incident can actually be resolved remotely; hardware faults and physical-device work still need local action.
 
 **Collect once and share the result.** Host-side collectors feed the dashboard and API without normal polling repeatedly executing commands in the guests. Integrations can reuse those observations rather than each developing their own guest interrogation. The potential saving is both integration labor and lower operational interference. API output still needs a consuming workflow, and stale or unavailable observations need appropriate handling.
 
@@ -87,8 +82,6 @@ There is an enabling cost: account setup, customer training, runbooks, access re
 | Central hosting for several stores or offices | Maintain separate ID-specific environments on appropriately sized hosts and connect each to its intended site. Potentially consolidate administration and compatible infrastructure; validate network separation and capacity for the actual tenancy model. |
 | Industry-independent business systems | Apply the same preparation, lifecycle, remote-support, and recovery process to compatible business applications in different sectors. Validate each workload instead of assuming every industry application is interchangeable. |
 | A server plus several related desktops | Prepare a related environment centrally and operate it through common lifecycle controls. Reduce repeated OS preparation where peripheral support and network responsiveness make hosted desktops practical. |
-| Physical-to-managed Linux migration | Use an available compatible backup to rehearse the customer system before cutover. Reduce manual reconstruction of accounts, ownership, configuration, and application data. |
-| Customer-specific support or reproduction lab | Create an environment matching the customer's supported OS and backup data. Reduce diagnosis setup time and repeated manual recreation by successive engineers. |
 | Upgrade, application-change, or training environment | Use a separate instance or working copy to test a change or rehearse an operating procedure. Reduce the need to experiment on the live store; protect sensitive customer data and licensing appropriately. |
 | Recovery rehearsal or incident recovery | Restore supported state and verify the actual customer service. Reduce rebuild effort and discover recovery gaps before a live incident. This is not automatic high availability or site failover. |
 | Customer-operated routine functions | Enable suitable customers to handle authorized checks and lifecycle tasks through a guided process. Reduce waiting and routine support demand without assigning engineering tasks indiscriminately. |
@@ -131,4 +124,4 @@ For self-service, also record task completion, escalations, mistakes/rework, and
 
 ## Basis for the claims
 
-The efficiency mechanisms come from the released image/capture lifecycle, GUI base-session controls, backup identity/configuration composition, build workers, networking/VPN helpers, host-side collectors, API, and signed installation/update workflow. The accompanying engineering document explains the underlying roadblocks and tradeoffs. No customer-specific pricing, time study, deployment-wide cost baseline, or guaranteed saving is asserted here.
+The efficiency mechanisms come from the released image/capture lifecycle, GUI base-session controls, build workers, networking/VPN helpers, host-side collectors, API, and signed installation/update workflow. The accompanying engineering document explains the underlying roadblocks and tradeoffs. No customer-specific pricing, time study, deployment-wide cost baseline, or guaranteed saving is asserted here.

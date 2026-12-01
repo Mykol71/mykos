@@ -239,6 +239,7 @@
         "type": "object"
       },
       "StageRequest": {
+        "additionalProperties": false,
         "properties": {
           "os": {
             "anyOf": [
@@ -265,11 +266,6 @@
             ],
             "description": "Optional RAM for a new public EL VM; existing memory snapshots retain their recorded size",
             "title": "Ram Mib"
-          },
-          "restore": {
-            "default": false,
-            "title": "Restore",
-            "type": "boolean"
           },
           "shop": {
             "title": "Shop",
@@ -518,7 +514,7 @@
             "MYKOSApiKey": []
           }
         ],
-        "summary": "Check eligibility and available backup",
+        "summary": "Check staging eligibility",
         "tags": [
           "MYKOS API v2"
         ]
@@ -812,7 +808,7 @@
             "MYKOSApiKey": []
           }
         ],
-        "summary": "Host OS, kernel, uptime and backup storage",
+        "summary": "Host OS, kernel, uptime and root filesystem storage",
         "tags": [
           "MYKOS API v2"
         ]
@@ -2886,7 +2882,6 @@
                 "windows-server",
                 "macos",
                 "mssql",
-                "backups",
                 "repos",
                 "snapshots"
               ],
@@ -2953,7 +2948,6 @@
                 "windows-server",
                 "macos",
                 "mssql",
-                "backups",
                 "repos",
                 "snapshots"
               ],

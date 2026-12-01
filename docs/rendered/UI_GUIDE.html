@@ -20,7 +20,6 @@ can move between controls with Tab and activate buttons with Enter or Space.</p>
 <li><a href="#images-and-base-sessions">Images and base sessions</a></li>
 <li><a href="#snapshots">Snapshots</a></li>
 <li><a href="#vpn-and-network-information">VPN and network information</a></li>
-<li><a href="#rsync-backup-accounts">rsync backup accounts</a></li>
 <li><a href="#repositories">Repositories</a></li>
 <li><a href="#notes">Notes</a></li>
 <li><a href="#appearance-and-footer-controls">Appearance and footer controls</a></li>
@@ -50,7 +49,7 @@ can move between controls with Tab and activate buttons with Enter or Space.</p>
 <h2 id="start-here">Start here</h2>
 <p>Open <code>/mykos/</code> on your MYKOS host and sign in with your <strong>browser account</strong>.
 The login page also offers theme, API, and Docs links. Browser accounts, API keys,
-backup SSH accounts, and guest OS credentials are separate identities.</p>
+and guest OS credentials are separate identities.</p>
 <p>A standard user can inspect monitoring and permitted inventories. Administrators
 also receive management controls; terminal-dependent actions require the host to
 enable browser terminals. Some notes controls are restricted to the designated
@@ -90,10 +89,6 @@ on a container operates that instance. A peer&#39;s terminal operates that peer.
 <td>Saved states grouped by original container ID.</td>
 </tr>
 <tr>
-<td>rsync</td>
-<td>Backup accounts, storage use, and account/key actions when the separate business extension is installed.</td>
-</tr>
-<tr>
 <td>Repos</td>
 <td>Repository storage, dates, latest RPMs, links, and available management actions.</td>
 </tr>
@@ -105,7 +100,7 @@ on a container operates that instance. A peer&#39;s terminal operates that peer.
 <p>Panes appear automatically when relevant resources or image choices are present.
 The footer&#39;s pane preview control can reveal additional panes with <strong>Sample</strong>
 rows. Sample rows are examples with disabled actions; they are not deployed
-containers, snapshots, backups, or repositories. Available preview families
+containers, snapshots, or repositories. Available preview families
 also depend on access.</p>
 <p>The <a href="SCREENSHOTS.html">screen examples gallery</a> illustrates the dashboard and
 snapshot workflows using example data. Those pictures are illustrative and may
@@ -277,9 +272,6 @@ an ID-specific instance from that image after confirmation. It does not install
 a missing OS image. Unavailable images cannot be selected. Use the row&#39;s green
 triangle to restart an existing stopped persistent container.</p>
 <p>For a <strong>new EL Server or GNOME Desktop VM</strong>, <strong>+</strong> also prompts for RAM in MiB. Use 256 MiB increments: Server minimum/default2048, GNOME minimum/default4096, maximum65536, subject to available host memory. New instances normally inherit the image size; entering another valid size affects only that new VM. Restarting an existing instance or restoring its RAM snapshot retains its recorded size. See <a href="IMAGE_BUILDS.html#el-server-and-gnome-desktop-vms">EL VM profiles and RAM examples</a>.</p>
-<p>For eligible native starts with an existing backup, MYKOS separately asks whether
-to mount the original backup folders <strong>read/write</strong>. Accepting means changes
-inside the container can change those backup files.</p>
 <table>
 <thead>
 <tr>
@@ -368,7 +360,7 @@ freshness. Unknown or stale data is not proof that a container stopped.</p>
 </tr>
 <tr>
 <td>Red trash can — Delete container and saved data</td>
-<td>Requires typing the exact ID. Removes the container, its writable filesystem, MYKOS disks, and VPN settings. Images, intentional snapshots, rsync backups, and external/shared mounts are retained.</td>
+<td>Requires typing the exact ID. Removes the container, its writable filesystem, MYKOS disks, and VPN settings. Images, intentional snapshots, and external/shared mounts are retained.</td>
 </tr>
 <tr>
 <td><strong>+</strong> — Add VPN / Add another VPN</td>
@@ -480,8 +472,6 @@ and trash controls open interactive workflows; follow their prompts and check
 the target before accepting. Native direct VPNs, shared gateways, host site VPNs,
 and MYKOS peer VPNs serve different purposes. See <a href="NETWORKING.html">Networking</a>.
 The geographic background represents saved locations, not a packet-path test.</p>
-<h2 id="rsync-backup-accounts">rsync backup accounts</h2>
-<p>Backup account management is delivered by a separately installed private business extension. Its dashboard pane, account-management API, transfer setup and implementation are not included in the base MYKOS distribution. Existing customer backup data is preserved during core updates.</p>
 <h2 id="repositories">Repositories</h2>
 <p>The Repos pane shows repository name, disk use, last modification, and latest
 RPM. Select a <strong>repository name</strong> to browse its published directory in another
@@ -591,7 +581,7 @@ storage is available. Hover to distinguish the similar leaf icons.</p>
 <h3 id="start-a-new-instance-or-restart-an-existing-one">Start a new instance or restart an existing one</h3>
 <ol>
 <li>For a new instance, enter an unused eight-digit ID and select a prepared image.</li>
-<li>Select the pane&#39;s blue <strong>+ (Start)</strong>; read any backup-mount prompt, then confirm.</li>
+<li>Select the pane&#39;s blue <strong>+ (Start)</strong>; confirm the selected OS and instance ID.</li>
 <li>Wait for the queued/running operation to finish and inspect the resulting row.</li>
 <li>For an existing stopped persistent instance, use its green <strong>Start container</strong> triangle instead.</li>
 </ol>
@@ -655,7 +645,7 @@ storage is available. Hover to distinguish the similar leaf icons.</p>
 </tr>
 <tr>
 <td>You need to change a browser password or API key</td>
-<td>Use the host identity tools described in <a href="IDENTITY.html">Identity management</a>; backup key buttons affect a separate identity system.</td>
+<td>Use the host identity tools described in <a href="IDENTITY.html">Identity management</a>.</td>
 </tr>
 </tbody></table>
 <p>For deeper procedures, use <a href="IMAGE_BUILDS.html">Images</a>, <a href="DESKTOPS.html">Desktops and snapshots</a>,
@@ -683,7 +673,7 @@ A failed session request returns a retry message instead of leaving a permanent
 Checking session screen. New readings and interactions update the graph immediately;
 unchanged readings redraw once per second. Changing readings retain smooth easing.
 Compact peer panes collect Host metrics and history without polling hidden guest,
-image, repository or backup sections. Open the full node for those sections.</p>
+image or repository sections. Open the full node for those sections.</p>
 <p>Embedded peer strips show live status and actions without sliders or independent scrollbars. Open the full node to use its complete history controls.</p>
 <p>Live chart traces move between bounded history redraws; reduced-motion and recalled history stay still. The login leaf cycles themes. A theme dropdown beside the leaf appears only after mgreen signs in; other accounts use the leaf without a dropdown.</p>
 <p>Performance readings are collected once per second and shared through the host cache. Browsers preserve collection timestamps, skip repeated cached readings, and animate retained trace heads without rebuilding the full history each frame. A delayed timer reschedules its remaining wait instead of losing a whole refresh interval.</p>

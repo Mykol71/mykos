@@ -6,8 +6,8 @@ footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{displa
 <p><strong>Making complete customer environments available quickly and keeping them responsive</strong></p>
 <p>Engineering milestones, roadblocks, and design decisions<br>Historical implementation baseline: 1.5.20261024-146; later qualification notes are identified below.</p>
 <p>Performance became a central engineering goal of MYKOS: get a complete customer environment ready quickly, then keep management and monitoring from getting in its way. The target is a usable system with its services, accounts, customer configuration, data, and connectivity intact. A fast container launch is only one part of that result.</p>
-<p>The main gains came from changing when work happens. Prepare and boot an OS once, preserve the state that can be reused, compose an available backup into that prepared runtime, and collect shared observations instead of repeatedly entering guests. Keep expensive installation work in a recoverable preparation pipeline. Make image edits reusable through the GUI. Network correctness and coordinated capture make those shortcuts dependable.</p>
-<p>This account follows those milestones and the difficult problems behind them. The project owner&#39;s experience is that the system is exceptionally responsive, including customer-backup workflows that become usable in seconds. Those are observed outcomes; comparable cold/warm and concurrent-load benchmarks remain future measurement work.</p>
+<p>The main gains came from changing when work happens. Prepare and boot an OS once, preserve the state that can be reused, collect shared observations instead of repeatedly entering guests. Keep expensive installation work in a recoverable preparation pipeline. Make image edits reusable through the GUI. Network correctness and coordinated capture make those shortcuts dependable.</p>
+<p>This account follows those milestones and the difficult problems behind them. The project owner&#39;s experience is that the system is exceptionally responsive. Those are observed outcomes; comparable cold/warm and concurrent-load benchmarks remain future measurement work.</p>
 <p>“Whole-instance” is the managed unit. Native Linux system containers run a complete userspace sharing the host kernel; Windows, macOS, Ubuntu, Fedora GNOME and Android environments use QEMU-backed VMs inside Podman wrappers. Their execution and isolation models remain distinct.</p>
 <h2 id="the-performance-milestones">The performance milestones</h2>
 <table>
@@ -20,10 +20,6 @@ footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{displa
 <tbody><tr>
 <td>Reuse already-booted state</td>
 <td>Avoid repeating supported VM boot and initialization work; restore paired memory, device, and disk state.</td>
-</tr>
-<tr>
-<td>Restore the customer environment from an available Linux backup</td>
-<td>Avoid rebuilding accounts, passwords, ownership, and customer setup manually or copying every data tree before startup.</td>
 </tr>
 <tr>
 <td>Edit and capture images through the GUI</td>
@@ -50,14 +46,6 @@ footer{display:flex;align-items:center;gap:7px}footer .mykos-brand-flower{displa
 <p><strong>What this buys us.</strong> Operator experience recorded a substantial startup improvement from reusing already-booted state. The mechanism explains that improvement, but there is no controlled cross-OS benchmark establishing a universal speedup. A persisted warm capture also differs from keeping every future instance resident in RAM: it avoids repeated guest boot work while still paying clone, restore, identity, and readiness costs.</p>
 <p><strong>The tradeoff.</strong> Memory/device state imposes compatibility and storage requirements. It is not a portable replacement for every cold boot, and external sessions or mounted data can change while a capture is retained. Native Linux checkpoints use CRIU separately; the QEMU result must not be generalized to all native containers.</p>
 <p><strong>Performance consequence.</strong> Installation and supported boot preparation move out of the repeated creation path; restore and readiness remain real costs.</p>
-<h2 id="2-a-linux-backup-became-a-working-customer-system-in-seconds">2. A Linux backup became a working customer system in seconds</h2>
-<p><strong>The objective.</strong> Bring an available Linux backup into a usable environment with customer accounts, passwords, file ownership, application data, and configuration already in place. The observed result was restoration in seconds for the tested workflow, instead of manually rebuilding the customer&#39;s setup. The important engineering contribution is the composition process that makes that possible.</p>
-<p><strong>The obstacle.</strong> A backup contains numeric identities and configuration inherited from another machine. Base-image users can collide with customer UIDs or GIDs. A complete customer <code>/etc</code> can also replace settings needed by the new runtime; inherited PAM limits exposed this when restored consoles could not follow the expected login path. Copying files alone did not recreate a working system.</p>
-<p><strong>The resolution.</strong> Start with a compatible prepared Linux OS, read the backup account databases, preserve customer numeric identities, and relocate conflicting image accounts within the instance. Reconcile <code>passwd</code>, <code>group</code>, <code>shadow</code>, and <code>gshadow</code> into private runtime files before binding the customer trees. Existing customer password hashes can remain usable without asking an operator to recreate those passwords. Root credentials follow the base-image policy; they are not blindly replaced by the backup. Accounts without usable shadow entries are handled explicitly, including locking when required.</p>
-<p>Customer data keeps its numeric ownership rather than undergoing a wholesale ownership rewrite. Private machine settings supply the new runtime&#39;s hostname, machine identity, selected boot settings, and PAM configuration. Compatible customer paths are mounted directly, avoiding a mandatory full data copy before startup. Together these steps preserve the customer environment while keeping the new instance&#39;s identity explicit.</p>
-<p><strong>Why it can take seconds.</strong> OS preparation has already happened, and the backup is already available. The critical path becomes configuration/account reconciliation, mounts, and instance startup. This is an operator-observed outcome, not a timed guarantee or a claim that transferring an arbitrary backup, installing its OS, or validating every application takes seconds. OS compatibility, storage latency, data preparation, and application recovery still matter.</p>
-<p><strong>The tradeoff and lesson.</strong> Direct mounts are writable live data. Use a working copy when the recovery source must remain unchanged, and coordinate application protection with external writers. The recoverable unit is the customer system&#39;s data plus identities plus configuration on a compatible runtime. This is the clearest reason that preserving a whole environment can matter more than repackaging its individual services.</p>
-<p><strong>Performance consequence.</strong> Direct composition removes the mandatory full-copy step and reuses the customer setup instead of reconstructing it.</p>
 <h2 id="3-gui-image-editing-shortened-the-preparation-loop">3. GUI image editing shortened the preparation loop</h2>
 <p><strong>The obstacle.</strong> Engineers needed to open an existing prepared image in the GUI, experiment in its running environment, and retain a useful change without repeatedly rebuilding the OS. An unrestricted shared base console also risked concurrent edits, accidental shutdown, and uncertainty about which changes future instances would receive.</p>
 <p><strong>The resolution.</strong> The GUI opens a controlled base-image session. A per-base lock prevents competing console ownership and coordinates with conflicting image operations. The engineer makes changes in the actual prepared environment and captures them before exiting. Logout or window close resets the generic base to the latest captured image; uncaptured edits are discarded. Session command guards intercept common shutdown/reboot commands so the normal workflow remains capture, then exit.</p>
@@ -178,10 +166,6 @@ while its actual anonymous memory remains small.</p>
 <td>Compare cold boot, persisted warm restore, and access to an already-running instance on the same OS, RAM, storage, and host.</td>
 </tr>
 <tr>
-<td>How quickly does a customer backup become useful?</td>
-<td>Start with an available compatible backup; time reconciliation, mounts, startup, and the first successful customer-service check. Report transfer/preparation separately.</td>
-</tr>
-<tr>
 <td>Does the dashboard affect the workload?</td>
 <td>Compare application latency/throughput with normal observation enabled and disabled; record collection CPU, I/O, frequency, and data freshness.</td>
 </tr>
@@ -291,10 +275,6 @@ No customer content or credentials belong in public qualification reports.</p>
 <tr>
 <td>GUI editing lifecycle</td>
 <td><code>mykos_base_session.py</code>, image/base console handlers; recorded capture-before-logout and reset tests</td>
-</tr>
-<tr>
-<td>Backup composition</td>
-<td><code>mykos_backup_identity.py</code>, <code>mykos_backup_restore.py</code>, <code>mykos-stage-pos</code></td>
 </tr>
 <tr>
 <td>Consistent snapshots</td>

@@ -479,9 +479,7 @@ def native_restore_allowed(shop,destination,state):
     if destination==private or private in destination.parents:return True
     volumes={Path(m['Source']).resolve() for m in state.get('Mounts',[]) if m.get('Type')=='volume'}
     if destination in volumes:return True
-    from mykos_runtime import config
-    from mykos_backup_restore import managed_path
-    return managed_path(shop,destination,config())
+    return False
 
 
 def restore_native(shop,identifier):

@@ -15,7 +15,7 @@ menus for native Linux containers and QEMU-based Windows, macOS, Ubuntu,
 Fedora GNOME, Android-x86 and EL Server/GNOME VMs managed through Podman.
 
 The dashboard includes host performance history, OS-specific container panes,
-live snapshots, rsync accounts, repository management, and per-pane notes.
+live snapshots, repository management, and per-pane notes.
 Browser sessions and scoped API keys use separate authentication.
 Full administrators can [copy persistent instances to connected peers](docs/PEERS.md#copy-an-instance-to-a-peer),
 retaining compatible VM RAM when supported. The source stays in place and the

@@ -131,34 +131,13 @@ Live diagnostic responses have this shape:
 on a fresh installation without collected nodes. A 200 response alone does not mean
 collectors are fresh. Inspect freshness and timestamps in `/overview`. Podman resource
 values are display strings, not uniformly normalized numeric metrics. Helper failures
-can produce `Unknown` backup storage in `/host` while the rest of the response works.
+can produce `Unknown` host storage in `/host` while the rest of the response works.
 
 ### Administrative examples
 
-Use an admin-scoped key and a staging shop approved for these operations. Staging
-creates a privileged container. For native Linux images, `restore: true` mounts
-available `/backups/backup-ID` trees configured application directories plus `/etc` and `/home` directly
-read/write; guest writes change the original backup. The application adapter need
-not be enabled. VM images do not support this restore option.
-
-Before the new instance starts, its private account files are reconciled with the
-backup IDs. Conflicting image account ownership and POSIX ACLs are adjusted only
-inside that instance; backup ownership and saved account files stay unchanged.
-The image root password is retained, missing customer password hashes produce
-locked accounts, and the old `backup-ID` login account is omitted. The entire backup home tree
-is mounted, including any old backup-client home; its source is never deleted.
-Private per-instance bind mounts retain reconciled account files, hostname/hosts,
-machine ID, image fstab/crypttab and Podman interface ownership settings inside
-the complete `/etc` mount. Other saved customer configuration and service
-definitions are visible directly; files absent from the backup cannot be restored. The host
-backup account is untouched; use the existing **Backups** text menu to configure
-backup accounts afterward. Existing instances are not restored again on restart.
-
-Root configuration can explicitly map receiver-owned files to customer identities:
-`"backup_identity_overrides": {"01234567": {"users": {"appuser": 1011},
-"groups": {"appgroup": 1012}}}`. Only use IDs confirmed for that backup; mappings
-never change the backup files. An optional `backup_root` changes the host search
-root from `/backups`.
+Use an admin-scoped key and an approved instance ID. Staging creates a privileged
+container from a prepared OS image. New native instances use their own image
+filesystem and instance-specific VPN configuration.
 Stopping affects the selected running POS instance.
 
 ```sh
@@ -166,7 +145,7 @@ curl --fail-with-body -sS -H "X-MYKOS-API-Key: $MYKOS_KEY" \
   "$BASE/actions/stage/01234567/check"
 curl --fail-with-body -sS -X POST \
   -H "X-MYKOS-API-Key: $MYKOS_KEY" -H 'Content-Type: application/json' \
-  --data '{"shop":"01234567","os":"rh9","restore":false}' "$BASE/actions/stage"
+  --data '{"shop":"01234567","os":"rh9"}' "$BASE/actions/stage"
 curl --fail-with-body -sS -H "X-MYKOS-API-Key: $MYKOS_KEY" "$BASE/jobs/01234567"
 curl --fail-with-body -sS -X POST -H "X-MYKOS-API-Key: $MYKOS_KEY" \
   "$BASE/nodes/01234567/stop"
@@ -175,7 +154,7 @@ curl --fail-with-body -sS -X POST -H "X-MYKOS-API-Key: $MYKOS_KEY" \
 A staging submission returns HTTP 200 with a queued job, for example:
 
 ```json
-{"shop":"01234567","state":"queued","restore":false,"output":"","updated_at":1792690000}
+{"shop":"01234567","state":"queued","output":"","updated_at":1792690000}
 ```
 
 Poll until `state` is `done` or `failed`; `queued`/`running` are nonterminal. The
@@ -204,8 +183,6 @@ curl --fail-with-body -sS -H "X-MYKOS-API-Key: $MYKOS_KEY" "$BASE/repos?refresh=
 ```
 
 Business-specific integration is provided by a separately installed local extension.
-
-Backup account management is supplied by a separately installed private business extension. It is absent from the base platform API.
 
 Repository POST bodies use `action: delete|sync` and `name`. Legacy `enable`/`disable` requests are rejected so shared Apache stays available.
 Deletion requires an existing repository name. Other actions use `name: "all"`
@@ -305,7 +282,7 @@ use fixed privileged helper commands; interactive legacy menus are not executed 
 HTTP requests. Deployment must include the new helper module and sync unit and
 reload systemd before Sync can run.
 
-The dashboard requires an OS selection when adding a container. The helper validates the selection against running supported OS images and records the source image in the queued job. Existing API clients that omit `os` use the configured `stage_image` fallback. No image is pulled from a registry. Backup creation accepts the ID and SSH public key directly in the pane.
+The dashboard requires an OS selection when adding a container. The helper validates the selection against running supported OS images and records the source image in the queued job. Existing API clients that omit `os` use the configured `stage_image` fallback. No image is pulled from a registry.
 
 ### Add a VPN from the container pane
 
@@ -450,7 +427,7 @@ identity, stops it if necessary, removes it without force-removing an image or
 volume, and removes its MYKOS-managed VM disk directory, private VPN directory,
 and per-ID lifecycle metadata. Writable native container layers are removed by
 Podman. It refuses unsafe/symlink cleanup paths and storage also mounted by another
-container. Unmanaged/external bind mounts, named volumes, rsync backups, OS images,
+container. Unmanaged/external bind mounts, named volumes, OS images,
 and intentional snapshots are retained. `retained_mounts` lists untouched mounts.
 
 Snapshots are retained as separate archives; deletion does not automatically
@@ -476,7 +453,7 @@ MYKOS lifecycle/command workers and recognized kickstart builders are cancelled.
 Rootless containers belonging to other Unix users are outside this scope.
 
 MYKOS browser users/password hashes/roles, sessions and API key records remain.
-Rsync backup accounts/data, synced repos, application files, settings, docs and
+External data, synced repos, application files, settings, docs and
 installer/RPM recovery packages remain. The operation refuses unsafe storage
 paths, storage overlapping preserved data, and nested host mounts. It does not
 remove application packages or run automatically during install/update.

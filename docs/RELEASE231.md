@@ -4,7 +4,7 @@ Receiver adds engraved brushed-aluminum component bases, a wood cabinet, compact
 
 The new `sudo mykos-who` command reports unexpired browser logins without revealing tokens or credentials; it does not verify live presence.
 
-Business backup account management is supplied only by a separately installed private extension. Core updates preserve existing backup data.
+Core updates preserve external user data.
 
 Existing platform support limits remain unchanged. This release does not restore EL8 host support. Protected repositories retain LAN restrictions.
 

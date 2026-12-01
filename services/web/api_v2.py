@@ -190,13 +190,12 @@ def geography(request: Request):
             'hosts':data['hosts']}
 
 
-@router.get('/host', summary='Host OS, kernel, uptime and backup storage')
+@router.get('/host', summary='Host OS, kernel, uptime and root filesystem storage')
 def host(request: Request):
     authenticated(request)
     import os
     import platform
     from container_admin import invoke
-    # /backups access is intentionally delegated to existing privileged helper.
     try:
         storage = invoke('diskfree')
     except Exception:
@@ -215,7 +214,7 @@ def host(request: Request):
     return {'hostname': platform.node(), 'os': os_name, 'internal_ip': internal_ip(),
             'server_time': time.strftime('%m/%d/%Y %I:%M:%S %p %Z'),
             'kernel': platform.release(), 'uptime_seconds': uptime,
-            'storage': {'backups': storage}, 'metrics': host_metrics(request)}
+            'storage': {'root': storage}, 'metrics': host_metrics(request)}
 
 
 @router.get('/host/metrics', summary='Live host CPU, memory, load, disk and uptime')
@@ -472,7 +471,7 @@ def staging_images(request: Request):
     return safe_helper('stage-images')
 
 
-@router.get('/actions/stage/{shop}/check', summary='Check eligibility and available backup')
+@router.get('/actions/stage/{shop}/check', summary='Check staging eligibility')
 def stage_check(request: Request, shop: str):
     administrator(request)
     validate_shop(shop)
@@ -487,8 +486,8 @@ def stage_job(request: Request, shop: str):
 
 
 class StageRequest(BaseModel):
+    model_config = {'extra':'forbid'}
     shop: str
-    restore: bool=False
     os: Optional[str]=None
     ram_mib: Optional[StrictInt]=Field(default=None,ge=2048,le=65536,multiple_of=256,description='Optional RAM for a new public EL VM; existing memory snapshots retain their recorded size')
 
@@ -497,8 +496,8 @@ class StageRequest(BaseModel):
 def start_stage(request: Request, data: StageRequest):
     administrator(request)
     validate_shop(data.shop)
-    # Existing staging helper enforces exclusive lock, container checks, and backup logic.
-    args = ['stage-start', data.shop, 'yes' if data.restore else 'no']
+    # Existing staging helper enforces exclusive lock, container checks, and image validation.
+    args = ['stage-start', data.shop]
     if data.os is not None: args.append(data.os)
     if data.ram_mib is not None:
         if data.os is None:raise HTTPException(400,'Select an EL VM OS for RAM selection')

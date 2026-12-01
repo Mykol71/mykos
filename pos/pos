@@ -111,12 +111,7 @@ stage_image() {
     /usr/local/sbin/mykos-linux start "$INSTANCE_ID"
     return $?
   fi
-  restore=no
-  if [ "$("$MYKOS_PYTHON" -c 'import sys; sys.path.insert(0,"/usr/local/sbin"); import mykos_profiles; print(mykos_profiles.has_backup(sys.argv[1]))' "$INSTANCE_ID")" = True ]; then
-    read -r -p 'Use the configured application backup? (y/n): ' ans
-    [ "$ans" = y ] && restore=yes
-  fi
-  /usr/local/sbin/mykos-stage-pos "$INSTANCE_ID" "$restore" "$OS" || return $?
+  /usr/local/sbin/mykos-stage-pos "$INSTANCE_ID" "$OS" || return $?
   CONTAINER=$(cat ".$INSTANCE_ID.container")
   IP=$(/usr/local/sbin/mykos-linux ip "$INSTANCE_ID")
 
@@ -743,7 +738,7 @@ while :; do
     printf '\u2503'${LGGRN}' )~ pos    '${GREY}v$VERSION${NC}'\n'
     printf '\u2503''\u2501''\n'
     printf '\u2503'${GREY}"  "${TEAL}"$(hostname)"${NC}'\n'
-    printf '\u2503'${GREY}" Space    : $(df -h /backups | tail -1 | awk '{print $4}')"${NC}'\n'
+    printf '\u2503'${GREY}" Space    : $(df -h . | tail -1 | awk '{print $4}')"${NC}'\n'
     echo -e "\u2503${NC}"
     echo -e "\u2503${GREY} ID : `[ -f .instance_id ] && cat .instance_id`${NC}"
     echo -e "\u2503${GREY} Type : `[ -f .$INSTANCE_ID.postype ] && cat .$INSTANCE_ID.postype`${NC}"

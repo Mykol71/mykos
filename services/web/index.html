@@ -208,7 +208,6 @@ img.mykos-pane-logo { object-fit: contain; }
 .mykos-pane-logo[data-brand-icon="oracle"] { width:20px; height:20px; margin-right:1px; vertical-align:-4px; }
 .mykos-containers-label > .mykos-pane-logo[data-brand-icon="oracle"] { margin-left:calc(1ch + 1px); transform:translateX(calc(1px - 1ch)); }
 .mykos-logo-apple { color: #f5f5f7; }
-.mykos-logo-backup { color: #38bdf8; }
 /* One shared gap for all pane boundaries, including hidden-pane transitions. */
 .mykos-pane-label { margin-top: 20px !important; }
 #mykos-host-pane, #mykos-os-panes > .panel, .mykos-pane { margin-bottom: 0 !important; }
@@ -2575,7 +2574,7 @@ function mykosContainerActionButton(shop, action, enabled, label, color, icon) {
             action === 'start' ? 'Start container ' + shop + ' using its existing disks?' : 'Stop container ' + shop + ' and keep its disks?';
         if (action === 'delete') {
             const nativeSnapshotWarning = mykosSnapshotData.some(item => String(item.code) === shop && item.capture_mode === 'criu-memory') ? '\nNative Linux memory snapshots currently require this original container for restore.' : '';
-            const confirmed = window.prompt('Permanently delete container ' + shop + ', its writable filesystem, MYKOS disks and VPN settings? OS images, snapshots, rsync backups and external/shared mounts are retained.' + nativeSnapshotWarning + '\nType ' + shop + ' to confirm:');
+            const confirmed = window.prompt('Permanently delete container ' + shop + ', its writable filesystem, MYKOS disks and VPN settings? OS images, snapshots and external/shared mounts are retained.' + nativeSnapshotWarning + '\nType ' + shop + ' to confirm:');
             if (confirmed !== shop) return;
         } else if (!window.confirm(question)) return;
         mykosBusyContainers.set(shop, action);
@@ -3896,16 +3895,13 @@ for (const family of mykosOsFamilies) {
                 ram_mib=Number(entered.trim());
                 if(!Number.isSafeInteger(ram_mib)||ram_mib<elVm.minimumRamMiB||ram_mib>65536||ram_mib%256)throw new Error('Choose supported RAM in 256 MiB increments.');
             }
-            let restore = false;
-            if (check.backup && /^(?:rh\d+|rocky\d+|alma\d+|oracle\d+|centos\d+|fedora\d+|mssql\d+)$/.test(os)) {
-                restore = window.confirm('Backup found for '+shop+'. Mount its original folders read/write? Changes in this container will change the backup files.');
-            }
+
             if (!window.confirm('Start container '+shop+' with OS '+os+'?')) {
                 mykosStageButton.disabled = false; return;
             }
             const data = await mykosStageJSON('/mykos/api/web/stage', {
                 method:'POST', headers:{'Content-Type':'application/json'},
-                body:JSON.stringify({shop,restore,os,...(ram_mib===undefined?{}:{ram_mib})})
+                body:JSON.stringify({shop,os,...(ram_mib===undefined?{}:{ram_mib})})
             });
             mykosStageShow('ID '+shop+' — '+data.state);
             mykosStagePoll(shop);

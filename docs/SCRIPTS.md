@@ -13,7 +13,6 @@ They often perform mutations immediately and have no dry-run mode.
 
 - [Global deployment and service tools](#global-deployment-and-service-tools)
 - [Menus](#menus)
-- [Backup accounts (`cd /usr/local/share/mykos/back`)](#backup-accounts-cd-usrlocalsharemykosback)
 - [POS containers (`cd /usr/local/share/mykos/pos`)](#pos-containers-cd-usrlocalsharemykospos)
 - [Repository mirrors (`cd /usr/local/share/mykos/repo`)](#repository-mirrors-cd-usrlocalsharemykosrepo)
 - [Reports, billing, and legacy scheduled jobs](#reports-billing-and-legacy-scheduled-jobs)
@@ -52,8 +51,8 @@ The old bundle utility does not have the global installer's staging-root mode.
 
 ## Menus
 
-`MENU` routes to `back/MENU`, `pos/pos`, `repo/MENU`, and `data/MENU`. Root is expected
-for operational use. `MENU` creates `/backups` if absent. `.envtype` in the toolkit
+`MENU` routes to `pos/pos`, `repo/MENU`, and `data/MENU`. Root is expected
+for operational use. `.envtype` in the toolkit
 root supplies its display name; create it manually as root when desired. Submenus
 return to the launcher directory so relative support paths resolve.
 
@@ -61,10 +60,6 @@ The repository menu advertises Create/Delete, but `create_repos` and `delete_rep
 are absent. The data menu displays Pricing, Insights, and Dell TSR items without
 handlers. Only Summary/Detail are implemented there. These are existing product
 gaps, not hidden features supplied by the installer.
-
-## Backup accounts (`cd /usr/local/share/mykos/back`)
-
-Backup account management is delivered by a separately installed private business extension. Its dashboard pane, account-management API, transfer setup and implementation are not included in the base MYKOS distribution. Existing customer backup data is preserved during core updates.
 
 ## POS containers (`cd /usr/local/share/mykos/pos`)
 

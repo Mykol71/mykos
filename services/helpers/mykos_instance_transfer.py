@@ -464,9 +464,6 @@ def legacy_runtime_mount(mount, state):
 def native_mounts(code, state):
     from mykos_containers import unshared, all_containers
     result = []
-    from mykos_runtime import config
-    from mykos_backup_restore import managed_path
-    settings=config()
     allowed = [(vm.POS / ('.' + code)).resolve()]
     for mount in state.get('Mounts', []):
         source = Path(mount.get('Source', '/invalid'))
@@ -482,8 +479,7 @@ def native_mounts(code, state):
             volume_info=json.loads(vm.run([vm.PODMAN,'volume','inspect',volume]))[0]
             if volume_info.get('Driver')!='local' or volume_info.get('Options') or Path(volume_info.get('Mountpoint','/invalid')).resolve()!=real:
                 raise ValueError('Host-bound or remote volumes require explicit migration; source was left unchanged')
-        if (mount.get('Type') != 'volume' and not any(real == root or root in real.parents for root in allowed)
-                and not managed_path(code,source,settings)):
+        if (mount.get('Type') != 'volume' and not any(real == root or root in real.parents for root in allowed)):
             raise ValueError('Instance has unmanaged mounted data; copy requires a managed private mount')
         path = PurePosixPath(destination)
         if not path.is_absolute() or '..' in path.parts or any(c in destination for c in (',', '\n', ':', '\\')) or destination in ('/', '/proc', '/sys', '/dev'):

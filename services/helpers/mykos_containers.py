@@ -1,6 +1,6 @@
 """Explicit deletion of one container and its private MYKOS data.
 
-Shared mounts, rsync backups, OS images and intentional snapshots are retained.
+Shared mounts, OS images and intentional snapshots are retained.
 """
 import json
 import os
@@ -83,7 +83,7 @@ def selection(shop, confirmation, expected_id=None):
         raise ValueError('VM metadata missing; retained storage must be inspected first')
 
     # Only these private locations are MYKOS-owned container data. Other mounts
-    # (especially /backups and named volumes) are never recursively removed.
+    # (including named volumes) are never recursively removed.
     private_roots = [vm.POS]
     data = [vm.POS / ('.' + shop)]
     packaged_pos = Path('/usr/share/mykos/pos')

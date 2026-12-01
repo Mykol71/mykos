@@ -18,6 +18,6 @@ def helper(tmp_path,monkeypatch,os_name):
 @pytest.mark.parametrize('os_name',sorted(mykos_runtime.EL_VM_PROFILES))
 def test_real_stage_queue_preserves_custom_ram(tmp_path,monkeypatch,os_name):
     m,calls=helper(tmp_path,monkeypatch,os_name)
-    result=m.dispatch(['stage-start','97829201','no',os_name,'6144'])
+    result=m.dispatch(['stage-start','97829201',os_name,'6144'])
     assert result['ram_mib']==6144 and result.get('desktop_profile') is None
     assert calls==[['/usr/bin/systemctl','start','--no-block','mykos-stage@97829201.service']]
