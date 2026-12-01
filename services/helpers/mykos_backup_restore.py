@@ -8,7 +8,7 @@ import stat
 import tempfile
 import uuid
 import mykos_backup_identity as identity
-from mykos_runtime import shopcode
+from mykos_runtime import instance_id
 
 BACKUPS=Path('/backups')
 DATA_PATHS=('etc','home')
@@ -16,7 +16,7 @@ PRIVATE_FILES=('passwd','group','shadow','gshadow','hostname','hosts','machine-i
 
 
 def directory(shop,settings):
-    shopcode(shop)
+    instance_id(shop)
     root=Path(settings.get('backup_root') or BACKUPS)
     if not root.is_absolute() or root==Path('/') or '..' in root.parts:raise ValueError('Invalid backup root')
     accounts=settings.get('backup_accounts',{})

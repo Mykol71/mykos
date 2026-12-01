@@ -10,7 +10,7 @@ import mykos_vm as vm
 import re
 import socket
 import sys
-from mykos_runtime import PODMAN, config, containers, run, shopcode, network_device
+from mykos_runtime import PODMAN, config, containers, run, instance_id, network_device
 from mykos_cgroups import arguments as cgroup_arguments, init_command, host_mount_arguments
 
 def stage(shop, restore, image=None):
@@ -19,7 +19,7 @@ def stage(shop, restore, image=None):
 
 
 def _stage(shop, restore, image=None):
-    shopcode(shop)
+    instance_id(shop)
     if restore not in ('yes','no'): raise ValueError('Expected yes/no restore flag')
     from mykos_runtime import require_container_capacity
     require_container_capacity()

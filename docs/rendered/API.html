@@ -109,7 +109,7 @@ curl --fail-with-body -sS -H &quot;X-MYKOS-API-Key: $MYKOS_KEY&quot; \
   &quot;$BASE/nodes/01234567/logs&quot;
 </code></pre>
 <p>Illustrative network result (addresses and node are examples, not production data):</p>
-<pre><code class="language-json">{&quot;shopcode&quot;:&quot;01234567&quot;,&quot;eth1_ipv4&quot;:&quot;192.0.2.10&quot;,&quot;addresses&quot;:[{&quot;network&quot;:&quot;podman&quot;,&quot;address&quot;:&quot;10.88.0.2&quot;}]}
+<pre><code class="language-json">{&quot;instance_id&quot;:&quot;01234567&quot;,&quot;eth1_ipv4&quot;:&quot;192.0.2.10&quot;,&quot;addresses&quot;:[{&quot;network&quot;:&quot;podman&quot;,&quot;address&quot;:&quot;10.88.0.2&quot;}]}
 </code></pre>
 <p>Live diagnostic responses have this shape:</p>
 <pre><code class="language-json">{&quot;shop&quot;:&quot;01234567&quot;,&quot;container&quot;:&quot;01234567.host.example&quot;,&quot;output&quot;:&quot;diagnostic text&quot;}
@@ -227,7 +227,7 @@ Do not build new integrations against these compatibility routes.</p>
 </thead>
 <tbody><tr>
 <td>400</td>
-<td>Invalid eight-digit shopcode, invalid include fields, or bad route-level input</td>
+<td>Invalid eight-digit instance ID, invalid include fields, or bad route-level input</td>
 </tr>
 <tr>
 <td>401</td>
@@ -718,5 +718,10 @@ different client occupies that path, no network test is run and no rates are inv
 <p>For the <a href="IMAGE_BUILDS.html#el-server-and-gnome-desktop-vms">EL Server/Desktop profiles</a>, image-build requests and new-instance staging requests accept optional integer <code>ram_mib</code>. Values use 256 MiB increments, from 2048 MiB for Server or 4096 MiB for GNOME through 65536 MiB. Omitting it uses the flavor default for an image build, or the image size for a new instance. Host capacity checks apply. An existing instance or RAM snapshot cannot be resized by a start/restore request; its recorded size must match. Other VM profiles retain their existing choices.</p>
 <h3 id="browser-inventory-cache-snapshot">Browser inventory cache snapshot</h3>
 <p>Authenticated browser GET <code>/api/web/inventory</code> combines the existing node, detail and extended caches in one response. <code>collection</code> includes per-cache freshness and age; <code>revision</code> identifies the cache data. Stale details are retained for last-known display and explicitly marked stale. GET <code>/api/web/inventory/{shop}</code> returns a selected node and its details, or null until collected; an eight-digit ID is required. Both endpoints preserve the edition field filter and existing signed-in/peer authorization. They are read-only and do not run guest lifecycle operations or collectors. Responses remain no-store.</p>
+<h3 id="instance-identifier-naming">Instance identifier naming</h3>
+<p>Release 306 returns the eight-digit identifier in the <code>instance_id</code> response field.
+API clients should read that field consistently for inventory, status, network,
+resources, VPN and details responses. Numeric IDs, leading zeros and instance
+URLs retain their existing format.</p>
 <footer><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
 <span>MYKOS documentation · <a href="mailto:mgreen@myk.sh">mgreen@myk.sh</a></span></footer></main></html>

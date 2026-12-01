@@ -88,7 +88,7 @@ def summary(nodes):
     ))
 
 def shop_details(nodes):
-    shop = input("Enter eight-digit shop code: ").strip()
+    shop = input("Enter eight-digit instance ID: ").strip()
     if not re.fullmatch(r"[0-9]{8}", shop):
         print("Invalid ID")
         return

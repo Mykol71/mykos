@@ -10,7 +10,7 @@ import time
 import socket
 import mykos_profiles as profile
 from mykos_runtime import (JOBS, PODMAN, config, connection, containers, job, request,
-                         run, save_job, shopcode, stage_images, target, network_device)
+                         run, save_job, instance_id, stage_images, target, network_device)
 
 def vpn_target(shop):
     from mykos_vm import POS,record_path
@@ -90,7 +90,7 @@ def _dispatch(args):
         from mykos_ubuntu_vpn import add
         settings=json.loads(args[2])
         if not isinstance(settings,dict) or set(settings)-{'name','peer','remote','secret','local'}:raise ValueError('Invalid VPN settings')
-        code=shopcode(args[1]); result=add(code,**settings)
+        code=instance_id(args[1]); result=add(code,**settings)
         from mykos_refresh import best_effort
         return best_effort(code,result,run=run)
     if action=='image-reset':
@@ -120,7 +120,7 @@ def _dispatch(args):
         return result
     if action == 'memory-configure':
         if len(args) != 4 or args[1] != args[3]: raise ValueError('Confirm the exact instance ID for cold restart')
-        code = shopcode(args[1])
+        code = instance_id(args[1])
         if not args[2].isascii() or not args[2].isdigit() or int(args[2]) not in (2048,4096):
             raise ValueError('Invalid memory allocation')
         unit = 'mykos-memory-' + code + '-' + str(time.time_ns())
@@ -130,7 +130,7 @@ def _dispatch(args):
     if action in ('memory-info', 'memory-set'):
         if len(args) != (2 if action == 'memory-info' else 3): raise ValueError('Unexpected arguments')
         from mykos_vm import memory
-        code = shopcode(args[1])
+        code = instance_id(args[1])
         if action == 'memory-info': return memory(code)
         if not args[2].isascii() or not args[2].isdigit(): raise ValueError('Invalid memory target')
         result=memory(code, int(args[2]))
@@ -139,7 +139,7 @@ def _dispatch(args):
     if action == 'list-snapshots':
         if len(args) not in (1,2):raise ValueError('Unexpected arguments')
         from mykos_snapshots import list_snapshots
-        return {'snapshots':list_snapshots(shopcode(args[1]) if len(args)==2 else None)}
+        return {'snapshots':list_snapshots(instance_id(args[1]) if len(args)==2 else None)}
     if action in ('purge-plan', 'purge-start', 'purge-status'):
         from mykos_prune import plan, queue, status
         if action == 'purge-start':
@@ -150,7 +150,7 @@ def _dispatch(args):
     if action == 'delete-pos':
         if len(args) != 3: raise ValueError('Expected ID and exact deletion confirmation')
         from mykos_containers import selection
-        shop = shopcode(args[1])
+        shop = instance_id(args[1])
         JOBS.mkdir(parents=True, exist_ok=True, mode=0o700)
         with (JOBS / (shop + '.lock')).open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -193,7 +193,7 @@ def _dispatch(args):
     if action == 'desktop-info':
         if len(args) != 2: raise ValueError('Expected ID')
         from mykos_vm import info
-        return info(shopcode(args[1]))
+        return info(instance_id(args[1]))
     if action in ('list','diskfree'):
         if len(args)!=1: raise ValueError('Unexpected arguments')
         if action=='list': return containers()
@@ -205,10 +205,10 @@ def _dispatch(args):
     if action in ('restore-snapshot','delete-snapshot'):
         from mykos_snapshots import read_snapshot
         if len(args)!=3:raise ValueError('Expected ID and snapshot')
-        read_snapshot(shopcode(args[1]),args[2],allow_deleting=action=='delete-snapshot')
+        read_snapshot(instance_id(args[1]),args[2],allow_deleting=action=='delete-snapshot')
     if (action == 'stage-start' and len(args) not in (3, 4, 5)) or (action not in ('stage-start','restore-snapshot','delete-snapshot') and len(args) != 2):
         raise ValueError('Wrong argument count')
-    shop = shopcode(args[1])
+    shop = instance_id(args[1])
     if action=='stage-check': return stage_check(shop)
     if action=='stage-status':
         value = job(shop)
@@ -342,7 +342,7 @@ def worker(shop):
     import signal
     def interrupted(signum,frame):raise InterruptedError('Lifecycle worker interrupted')
     for signum in (signal.SIGTERM,signal.SIGINT,signal.SIGHUP):signal.signal(signum,interrupted)
-    shopcode(shop)
+    instance_id(shop)
     value=job(shop)
     value.update(state='running',updated_at=int(time.time()));save_job(shop,value)
     try:

@@ -198,7 +198,7 @@ Covered behavior:
   using only temporary identity databases and mocked password prompts.
 - API input validation, stale snapshots, generated OpenAPI paths/public prefix,
   image OS details through browser/API responses, and container OS parsing.
-- Privileged helper action allowlist, ASCII shopcode validation, ambiguous container
+- Privileged helper action allowlist, ASCII instance ID validation, ambiguous container
   rejection, staging protocol, and rejection of invalid image configuration before
   host commands. Podman/systemd operations are mocked.
 - Running/stopped-container image OS collection, unavailable-file fallback, and

@@ -15,7 +15,7 @@ def test_image_build_stops_before_unsafe_followup(tmp_path,build_major):
     import subprocess
     source=(HELPERS.parents[1]/'pos/pos').read_text()
     preflight=source[source.index('check_image_builder() {'):source.index('\ncreate_ks() {')]
-    build=source[source.index('create-image() {'):source.index('\nset_working_shopcode() {')]
+    build=source[source.index('create-image() {'):source.index('\nset_working_instance_id() {')]
     build=build.replace('/var/tmp/containers',str(tmp_path/'containers'))
     script=preflight+'\n'+build+'''
 renice() { :; }
@@ -131,7 +131,7 @@ def test_container_targeting_rejects_ambiguity_and_non_ascii(monkeypatch):
     monkeypatch.setattr(mykos_runtime,'containers',lambda:[{'shop':'01234567','name':'01234567.a'},{'shop':'01234567','name':'01234567.b'}])
     with pytest.raises(ValueError):mykos_runtime.target('01234567')
     for bad in ('1234','１２３４５６７８','01234567;id','../../etc','--all'):
-        with pytest.raises(ValueError):mykos_runtime.shopcode(bad)
+        with pytest.raises(ValueError):mykos_runtime.instance_id(bad)
 
 def test_helper_allowlist_and_stage_protocol(tmp_path,monkeypatch):
     module=load('mykos-container-helper')
@@ -289,7 +289,7 @@ def test_add_vpn_rejects_invalid_inputs_before_commands(tmp_path, name, public, 
     function = source[source.index('add_vpn() {'):source.index('\nrm_vpn() {')]
     function=function.replace('/usr/local/sbin/mykos-vpn-gateway','mykos_gateway')
     function='mykos_gateway() { return 0; }\n'+function
-    script = 'MYKOS_PYTHON='+sys.executable+'\n'+function + '\nVPN_PSK=test; SHOPCODE=01234567; CONTAINER=01234567.example\ncurl() { echo unexpected-command; }; podman() { echo unexpected-command; }; add_vpn\n'
+    script = 'MYKOS_PYTHON='+sys.executable+'\n'+function + '\nVPN_PSK=test; INSTANCE_ID=01234567; CONTAINER=01234567.example\ncurl() { echo unexpected-command; }; podman() { echo unexpected-command; }; add_vpn\n'
     result = subprocess.run(['bash', '-c', script], cwd=tmp_path,
                             input=name+'\n'+public+'\n'+network+'\n', text=True, capture_output=True)
     assert result.returncode != 0
@@ -311,7 +311,7 @@ def test_add_vpn_function_creates_configuration_in_isolated_directory(tmp_path, 
     script = 'MYKOS_PYTHON='+sys.executable+'\n'+function + '''
 hostname() { echo example; }
 mykos_linux() { echo 192.168.22.134; }
-VPN_PSK=test-only-secret; SHOPCODE=01234567; CONTAINER=01234567.example
+VPN_PSK=test-only-secret; INSTANCE_ID=01234567; CONTAINER=01234567.example
 curl() { echo 203.0.113.20; }
 podman() { [ "$1" != inspect ] || echo 192.168.22.134; }
 update_meraki() { echo unexpected-meraki; return 1; }
@@ -340,7 +340,7 @@ def test_add_vpn_requires_entered_psk_before_commands(tmp_path):
     function = source[source.index('add_vpn() {'):source.index('\nrm_vpn() {')]
     function=function.replace('/usr/local/sbin/mykos-vpn-gateway','mykos_gateway')
     function='mykos_gateway() { return 0; }\n'+function
-    script = 'MYKOS_PYTHON='+sys.executable+'\n'+function + '\nVPN_PSK=old-environment-value; SHOPCODE=01234567; CONTAINER=01234567.example\ncurl() { echo unexpected-command; }; podman() { echo unexpected-command; }; add_vpn\n'
+    script = 'MYKOS_PYTHON='+sys.executable+'\n'+function + '\nVPN_PSK=old-environment-value; INSTANCE_ID=01234567; CONTAINER=01234567.example\ncurl() { echo unexpected-command; }; podman() { echo unexpected-command; }; add_vpn\n'
     result = subprocess.run(['bash', '-c', script], cwd=tmp_path,
         input='test-peer\n203.0.113.20\n10.1.2.0\n\n', text=True, capture_output=True)
     assert result.returncode != 0
@@ -722,7 +722,7 @@ def test_native_image_starter_binds_host_cgroups_read_only(monkeypatch,os_name):
 def test_all_image_choice_is_el_only_sequential_and_stops_on_failure(tmp_path,failed):
     import os,subprocess
     source=(HELPERS.parents[1]/'pos/pos').read_text()
-    functions=source[source.index('create-image() {'):source.index('\nset_working_shopcode() {')]
+    functions=source[source.index('create-image() {'):source.index('\nset_working_instance_id() {')]
     calls=tmp_path/'calls'
     script=functions+'''
 build-image() { printf '%s\\n' "$1" >> "$CALLS"; [ "$1" != "$FAILED_IMAGE" ]; }
@@ -744,7 +744,7 @@ exit "$status"
 def test_existing_native_image_is_reused_without_touching_menu_priority(tmp_path):
     import os,subprocess
     source=(HELPERS.parents[1]/'pos/pos').read_text()
-    functions=source[source.index('create-image() {'):source.index('\nset_working_shopcode() {')]
+    functions=source[source.index('create-image() {'):source.index('\nset_working_instance_id() {')]
     script=functions+'''
 renice() { printf '%s %s\\n' "$*" "$PARENT_PID" > "$NICE_CALL"; }
 ionice() { :; }
@@ -780,7 +780,7 @@ mykos_linux() { echo 192.168.22.3; }
 curl() { echo 203.0.113.20; }
 podman() { if [ "$1" = inspect ]; then echo 192.168.22.3; else echo mutation >> unexpected; fi; }
 update_meraki() { return '''+str(failure)+'''; }
-SHOPCODE=12345678;CONTAINER=12345678.host
+INSTANCE_ID=12345678;CONTAINER=12345678.host
 add_vpn
 '''
     result=subprocess.run(['bash','-c',script],cwd=tmp_path,text=True,capture_output=True,

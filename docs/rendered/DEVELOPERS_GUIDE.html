@@ -745,9 +745,10 @@ record and verification results. A successful app restart is not enough evidence
 backup is not a complete customer-disk backup. Restoring identity data can also
 restore old session/revocation state, so data rollback is an explicit decision.</p>
 <h2 id="what-the-next-maintainer-should-know-is-unfinished">What the next maintainer should know is unfinished</h2>
-<p>The API and source still mix historical names (<code>shop</code>, <code>shopcode</code>, internal
-<code>template</code> role values) with current user-facing ID/image terminology. Preserve
-stored/API compatibility while improving prose. Authentication checks and OS
+<p>The public API uses <code>instance_id</code> fields, while command examples and image
+templates use <code>INSTANCE_ID</code>. Internal <code>shop</code> variables and <code>template</code> role values
+remain in some modules. Preserve stored instance identities while maintaining
+consistent public terminology. Authentication checks and OS
 registries span several modules, and <code>index.html</code> is large; refactoring should
 first add boundary coverage, then consolidate behavior in small reviewable steps.</p>
 <p>The released README can lag the maintained task guides. In this baseline it still

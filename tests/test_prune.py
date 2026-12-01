@@ -50,7 +50,7 @@ def seed(environment):
     for name in ['.12345678','.linux','.vm']:
         folder=toolkit/'pos'/name;folder.mkdir(exist_ok=True);(folder/'data').write_text('private runtime')
     (toolkit/'pos/.12345678.container').write_text('old ID')
-    (toolkit/'pos/.shopcode').write_text('12345678')
+    (toolkit/'pos/.instance_id').write_text('12345678')
     (toolkit/'pos/pos').write_text('keep source')
     (toolkit/'docs').mkdir();(toolkit/'docs/operator.md').write_text('keep operator doc')
     (purge.BUILD).mkdir();(purge.BUILD/'rootfs.tar.xz').write_text('build data')

@@ -25,8 +25,8 @@ BUILDDATE=$(date +%Y%m%d)
 HOST_USER=`whoami`
 #[ "$HOST_USER" != "root" ] && echo "You must be root or in sudoers to run $0." && exit 1
 export ROOTDIR="$(pwd)"
-[ -f .shopcode ] && SHOPCODE="`cat .shopcode`"
-[ -f .$SHOPCODE.container ] && CONTAINER=`cat .$SHOPCODE.container`
+[ -f .instance_id ] && INSTANCE_ID="`cat .instance_id`"
+[ -f .$INSTANCE_ID.container ] && CONTAINER=`cat .$INSTANCE_ID.container`
 [ -f .container ] && CONTAINER=`cat .container`
 LGGRN='\033[1;32m'
 BLUE='\033[1;34m'
@@ -96,29 +96,29 @@ EOF
 }
 
 stop_container() {
-  if "$MYKOS_PYTHON" ./vm info "$SHOPCODE" >/dev/null 2>&1; then
-    "$MYKOS_PYTHON" ./vm stop "$SHOPCODE"
+  if "$MYKOS_PYTHON" ./vm info "$INSTANCE_ID" >/dev/null 2>&1; then
+    "$MYKOS_PYTHON" ./vm stop "$INSTANCE_ID"
     return $?
   fi
-  /usr/local/sbin/mykos-linux stop "$SHOPCODE"
+  /usr/local/sbin/mykos-linux stop "$INSTANCE_ID"
 
 }
 
 stage_image() {
-  SHOPCODE=$(cat .shopcode) && POSTYPE=$(cat .$SHOPCODE.postype) && OS=$(cat .$SHOPCODE.imagetype)
-  case "$OS" in win*|wns*|mac*|ubuntu*|android9|fedora43vm|fedora44vm|rh8vm|rh8desktopvm|rh9vm|rh9desktopvm|rh10vm|rh10desktopvm|rocky8vm|rocky8desktopvm|rocky9vm|rocky9desktopvm|rocky10vm|rocky10desktopvm|alma8vm|alma8desktopvm|alma9vm|alma9desktopvm|alma10vm|alma10desktopvm|oracle8vm|oracle8desktopvm|oracle9vm|oracle9desktopvm|oracle10vm|oracle10desktopvm|centos8vm|centos8desktopvm|centos9vm|centos9desktopvm|centos10vm|centos10desktopvm) "$MYKOS_PYTHON" ./vm start "$SHOPCODE" "$OS"; return $? ;; esac
-  if podman container exists "$SHOPCODE.$(hostname)"; then
-    /usr/local/sbin/mykos-linux start "$SHOPCODE"
+  INSTANCE_ID=$(cat .instance_id) && POSTYPE=$(cat .$INSTANCE_ID.postype) && OS=$(cat .$INSTANCE_ID.imagetype)
+  case "$OS" in win*|wns*|mac*|ubuntu*|android9|fedora43vm|fedora44vm|rh8vm|rh8desktopvm|rh9vm|rh9desktopvm|rh10vm|rh10desktopvm|rocky8vm|rocky8desktopvm|rocky9vm|rocky9desktopvm|rocky10vm|rocky10desktopvm|alma8vm|alma8desktopvm|alma9vm|alma9desktopvm|alma10vm|alma10desktopvm|oracle8vm|oracle8desktopvm|oracle9vm|oracle9desktopvm|oracle10vm|oracle10desktopvm|centos8vm|centos8desktopvm|centos9vm|centos9desktopvm|centos10vm|centos10desktopvm) "$MYKOS_PYTHON" ./vm start "$INSTANCE_ID" "$OS"; return $? ;; esac
+  if podman container exists "$INSTANCE_ID.$(hostname)"; then
+    /usr/local/sbin/mykos-linux start "$INSTANCE_ID"
     return $?
   fi
   restore=no
-  if [ "$("$MYKOS_PYTHON" -c 'import sys; sys.path.insert(0,"/usr/local/sbin"); import mykos_profiles; print(mykos_profiles.has_backup(sys.argv[1]))' "$SHOPCODE")" = True ]; then
+  if [ "$("$MYKOS_PYTHON" -c 'import sys; sys.path.insert(0,"/usr/local/sbin"); import mykos_profiles; print(mykos_profiles.has_backup(sys.argv[1]))' "$INSTANCE_ID")" = True ]; then
     read -r -p 'Use the configured application backup? (y/n): ' ans
     [ "$ans" = y ] && restore=yes
   fi
-  /usr/local/sbin/mykos-stage-pos "$SHOPCODE" "$restore" "$OS" || return $?
-  CONTAINER=$(cat ".$SHOPCODE.container")
-  IP=$(/usr/local/sbin/mykos-linux ip "$SHOPCODE")
+  /usr/local/sbin/mykos-stage-pos "$INSTANCE_ID" "$restore" "$OS" || return $?
+  CONTAINER=$(cat ".$INSTANCE_ID.container")
+  IP=$(/usr/local/sbin/mykos-linux ip "$INSTANCE_ID")
 
 }
 
@@ -222,12 +222,12 @@ build-all-images() {
   printf '\nAll EL images built or reused: %s/%s\n' "$completed" "${#images[@]}"
 }
 
-set_working_shopcode() {
-  echo -n "ID: " && read SHOPCODE && [ "$SHOPCODE" != "" ] && echo $SHOPCODE >.shopcode && CONTAINER=""
-  [ -f .$SHOPCODE.container ] && CONTAINER=$(cat .$SHOPCODE.container)
-  [ -f .$SHOPCODE.imagetype ] && OS=$(cat .$SHOPCODE.imagetype)
-  [ -f .$SHOPCODE.postype ] && POSTYPE=$(cat .$SHOPCODE.postype) && return
-  [[ "$SHOPCODE" =~ ^[0-9]{8}$ ]] || { echo "ID must be eight digits"; return 1; }
+set_working_instance_id() {
+  echo -n "ID: " && read INSTANCE_ID && [ "$INSTANCE_ID" != "" ] && echo $INSTANCE_ID >.instance_id && CONTAINER=""
+  [ -f .$INSTANCE_ID.container ] && CONTAINER=$(cat .$INSTANCE_ID.container)
+  [ -f .$INSTANCE_ID.imagetype ] && OS=$(cat .$INSTANCE_ID.imagetype)
+  [ -f .$INSTANCE_ID.postype ] && POSTYPE=$(cat .$INSTANCE_ID.postype) && return
+  [[ "$INSTANCE_ID" =~ ^[0-9]{8}$ ]] || { echo "ID must be eight digits"; return 1; }
   printf '%s\n' \
     'OS choices:' \
     '  RedHat          rh6 (6.10 legacy) rh7 rh8 rh9 rh10' \
@@ -253,8 +253,8 @@ set_working_shopcode() {
     '  Android-x86 VM  android9 (legacy/manual installation)' \
     '  SQL Server      mssql2025 mssql2022' && printf 'OS: ' && read -r OS || return 1
   case "$OS" in rh6|oracle6|oracle7|centos6|centos7|scientific6|scientific7|springdale6|springdale7|rh7|rh8|rh9|rh10|oracle8|oracle9|oracle10|centos8|centos9|centos10|fedora43|fedora44|debian13|archlinux|sles15sp7|amazon2023|alpine|rocky8|rocky9|rocky10|alma8|alma9|alma10|win11|win10|win8e|win7u|winxp|winme|win2k|win98|wns2025|wns2022|wns2019|wns2016|mac15|mac14|mac13|mac12|ubuntu20.04|ubuntu22.04|ubuntu24.04|android9|fedora43vm|fedora44vm|rh8vm|rh8desktopvm|rh9vm|rh9desktopvm|rh10vm|rh10desktopvm|rocky8vm|rocky8desktopvm|rocky9vm|rocky9desktopvm|rocky10vm|rocky10desktopvm|alma8vm|alma8desktopvm|alma9vm|alma9desktopvm|alma10vm|alma10desktopvm|oracle8vm|oracle8desktopvm|oracle9vm|oracle9desktopvm|oracle10vm|oracle10desktopvm|centos8vm|centos8desktopvm|centos9vm|centos9desktopvm|centos10vm|centos10desktopvm|mssql2025|mssql2022) ;; *) echo 'Unsupported OS'; return 1 ;; esac
-  printf '%s\n' "$OS" >".$SHOPCODE.imagetype"
-  POSTYPE="$OS"; printf '%s\n' "$POSTYPE" >".$SHOPCODE.postype"
+  printf '%s\n' "$OS" >".$INSTANCE_ID.imagetype"
+  POSTYPE="$OS"; printf '%s\n' "$POSTYPE" >".$INSTANCE_ID.postype"
 }
 
 install() {
@@ -267,7 +267,7 @@ install() {
 
 prune-docker() {
   /usr/local/sbin/mykos-prune purge || return $?
-  unset SHOPCODE CONTAINER POSTYPE
+  unset INSTANCE_ID CONTAINER POSTYPE
 
 }
 
@@ -391,7 +391,7 @@ except (OSError,ValueError):raise SystemExit('Cannot verify unique legacy VPN si
 TAG_PLAN_PY
 fi
 # Preserve the complete downloaded peer list. Never PUT an empty fallback on GET/JSON failure.
-MERAKI_SCOPE_TAG="$scope_tag" MERAKI_ROUTE_BASED="${VPN_ROUTE_BASED:-0}" VPN_PSK="$VPN_PSK" REMOTE_NAME="$REMOTE_NAME" VPN_LOCAL_CIDR="$VPN_LOCAL_CIDR" VPN_PEER_CIDR="${VPN_PEER_CIDR:-$VPN_LOCAL_CIDR}" PUBLIC="$PUBLIC" MERAKI_NETWORK_ID="$selected_network" MERAKI_PEER_NAME="${SHOPCODE:+$SHOPCODE.}$REMOTE_NAME" VPN_LOCAL_ID="${VPN_LOCAL_ID:-192.168.222.0}" VPN_REMOTE_ID="${VPN_REMOTE_ID:-192.168.222.0}" "$MYKOS_PYTHON" - "$work/existing.json" "$work/payload.json" <<'JSON_PY'
+MERAKI_SCOPE_TAG="$scope_tag" MERAKI_ROUTE_BASED="${VPN_ROUTE_BASED:-0}" VPN_PSK="$VPN_PSK" REMOTE_NAME="$REMOTE_NAME" VPN_LOCAL_CIDR="$VPN_LOCAL_CIDR" VPN_PEER_CIDR="${VPN_PEER_CIDR:-$VPN_LOCAL_CIDR}" PUBLIC="$PUBLIC" MERAKI_NETWORK_ID="$selected_network" MERAKI_PEER_NAME="${INSTANCE_ID:+$INSTANCE_ID.}$REMOTE_NAME" VPN_LOCAL_ID="${VPN_LOCAL_ID:-192.168.222.0}" VPN_REMOTE_ID="${VPN_REMOTE_ID:-192.168.222.0}" "$MYKOS_PYTHON" - "$work/existing.json" "$work/payload.json" <<'JSON_PY'
 import json, os, sys
 try:
     with open(sys.argv[1]) as handle: current=json.load(handle)
@@ -498,7 +498,7 @@ echo "Done.... Existing peers retained."
 
 list_vpns() {
   if [ "$CONTAINER" != "" ]; then
-    /usr/local/sbin/mykos-linux vpn "$SHOPCODE"
+    /usr/local/sbin/mykos-linux vpn "$INSTANCE_ID"
   fi
 }
 
@@ -506,7 +506,7 @@ add_vpn() {
 local VPN_PSK vpn_psk_escaped host_connection VPN_LOCAL_CIDR VPN_PEER_CIDR= VPN_LOCAL_ID VPN_REMOTE_ID VPN_MODE=direct VPN_REMOTE_CIDR VPN_ROUTE_BASED=0 VPN_SITE_ONLY=1
 VPN_LOCAL_CIDR=192.168.22.0/24
 if [ "${MYKOS_VPN_HOST:-0}" != 1 ]; then
-[[ "${SHOPCODE:-}" =~ ^[0-9]{8}$ ]] || { echo "Invalid ID"; return 1; }
+[[ "${INSTANCE_ID:-}" =~ ^[0-9]{8}$ ]] || { echo "Invalid ID"; return 1; }
 [ -z "${CONTAINER:-}" ] && { echo "No running container......"; return 1; }
 
 fi
@@ -529,7 +529,7 @@ fi
 VPN_MODE=direct
 VPN_LOCAL_ID=192.168.222.0; VPN_REMOTE_ID=192.168.222.0
 if [ "${MYKOS_VPN_HOST:-0}" != 1 ]; then
-  VPN_LOCAL_ID="$SHOPCODE.$(hostname)"; VPN_REMOTE_ID="$REMOTE_PUBLIC"
+  VPN_LOCAL_ID="$INSTANCE_ID.$(hostname)"; VPN_REMOTE_ID="$REMOTE_PUBLIC"
 elif [ "$VPN_MODE" = host-gateway ]; then
   VPN_LOCAL_ID="$(hostname)"; VPN_REMOTE_ID="$REMOTE_PUBLIC"
 fi
@@ -543,15 +543,15 @@ vpn_psk_escaped=$(printf '%s' "$VPN_PSK" | sed 's/[\\"]/\\&/g')
 #set public ip
 PUBLIC=$(curl --fail --silent --show-error --connect-timeout 15 --max-time 20 https://ifconfig.me) || return 1
 PUBLIC=$("$MYKOS_PYTHON" -c 'import ipaddress,sys;print(ipaddress.IPv4Address(sys.argv[1].strip()))' "$PUBLIC") || return 1
-[ "${MYKOS_VPN_HOST:-0}" = 1 ] || IP=$(/usr/local/sbin/mykos-linux ip "$SHOPCODE")
+[ "${MYKOS_VPN_HOST:-0}" = 1 ] || IP=$(/usr/local/sbin/mykos-linux ip "$INSTANCE_ID")
 #setup vpn-data vol
 if [ "${MYKOS_VPN_HOST:-0}" = 1 ]; then
   [ -e "/etc/ipsec.d/mykos-$REMOTE_NAME.conn.conf" ] && { echo "VPN connection already exists."; return 1; }
 else
-[[ ! -L ".$SHOPCODE" ]] || { echo "VPN directory must not be a symlink"; return 1; }
-[[ ! -L ".$SHOPCODE/ipsec.secrets" ]] || { echo "VPN secrets must not be a symlink"; return 1; }
+[[ ! -L ".$INSTANCE_ID" ]] || { echo "VPN directory must not be a symlink"; return 1; }
+[[ ! -L ".$INSTANCE_ID/ipsec.secrets" ]] || { echo "VPN secrets must not be a symlink"; return 1; }
 # check if vpn exist
-[ -f ".$SHOPCODE/$REMOTE_NAME.conn.conf" ] && { echo "VPN connection already exists."; return 1; }
+[ -f ".$INSTANCE_ID/$REMOTE_NAME.conn.conf" ] && { echo "VPN connection already exists."; return 1; }
 fi
 # verify input
 if [ "$INPUTS" != "" ]; then
@@ -581,9 +581,9 @@ if [ "$VPN_MODE" = host-gateway ]; then
 fi
 # Read-only dependency/mount preflight must precede any remote peer update.
 if [ "${MYKOS_VPN_HOST:-0}" != 1 ]; then
-  /usr/local/sbin/mykos-linux vpn-preflight "$SHOPCODE" >/dev/null || return 1
+  /usr/local/sbin/mykos-linux vpn-preflight "$INSTANCE_ID" >/dev/null || return 1
 fi
-local check_mode=direct check_owner="${SHOPCODE:-host}" check_connection="$REMOTE_NAME"
+local check_mode=direct check_owner="${INSTANCE_ID:-host}" check_connection="$REMOTE_NAME"
 case "$VPN_MODE" in gateway|host-gateway) check_mode=shared ;; esac
 if [ "${MYKOS_VPN_HOST:-0}" = 1 ]; then check_owner=host;check_connection="mykos-$REMOTE_NAME";fi
 /usr/local/sbin/mykos-vpn-gateway preflight "$check_owner" "$check_connection" "$check_mode" >/dev/null || return 1
@@ -610,8 +610,8 @@ if [ "${MYKOS_VPN_HOST:-0}" = 1 ]; then
   host_connection=$(printf '%s\0' "$REMOTE_NAME" "$REMOTE_PUBLIC" "$REMOTE_NET" "$VPN_PSK" | "$MYKOS_PYTHON" ./host-vpn --save) || return 1
   fi
 else
-mkdir -p -- ".$SHOPCODE" || return 1
-printf '%s\0' "$SHOPCODE" "$REMOTE_NAME" "$REMOTE_PUBLIC" "$VPN_LOCAL_CIDR" "$VPN_REMOTE_CIDR" "$VPN_PSK" "$VPN_LOCAL_ID" "$VPN_REMOTE_ID" | MYKOS_VPN_SITE_ONLY="$VPN_SITE_ONLY" "$MYKOS_PYTHON" ./host-vpn --save-native || return 1
+mkdir -p -- ".$INSTANCE_ID" || return 1
+printf '%s\0' "$INSTANCE_ID" "$REMOTE_NAME" "$REMOTE_PUBLIC" "$VPN_LOCAL_CIDR" "$VPN_REMOTE_CIDR" "$VPN_PSK" "$VPN_LOCAL_ID" "$VPN_REMOTE_ID" | MYKOS_VPN_SITE_ONLY="$VPN_SITE_ONLY" "$MYKOS_PYTHON" ./host-vpn --save-native || return 1
 
 fi
     if [ "${MYKOS_VPN_HOST:-0}" = 1 ]; then
@@ -623,15 +623,15 @@ fi
         /usr/local/sbin/mykos-vpn-gateway configure-host "$host_connection" "$VPN_REMOTE_CIDR" || return 1
       fi
     else
-      /usr/local/sbin/mykos-linux prepare-vpn "$SHOPCODE" || return 1
+      /usr/local/sbin/mykos-linux prepare-vpn "$INSTANCE_ID" || return 1
       podman exec "$CONTAINER" systemctl start ipsec || return 1
-      vpn_peer=$(cat ".$SHOPCODE/$REMOTE_NAME.vpn-peer") || return 1
+      vpn_peer=$(cat ".$INSTANCE_ID/$REMOTE_NAME.vpn-peer") || return 1
       podman exec "$CONTAINER" "/etc/ipsec.d/$REMOTE_NAME.updown" --allow-peer "$vpn_peer" || return 1
       podman exec "$CONTAINER" ipsec auto --rereadsecrets || return 1
       podman exec "$CONTAINER" ipsec auto --add "$REMOTE_NAME" || return 1
       podman exec "$CONTAINER" ipsec auto --asynchronous --up "$REMOTE_NAME" || return 1
       if [ "$VPN_MODE" = gateway ]; then
-        /usr/local/sbin/mykos-vpn-gateway configure "$SHOPCODE" "$REMOTE_NAME" "$VPN_REMOTE_CIDR" || return 1
+        /usr/local/sbin/mykos-vpn-gateway configure "$INSTANCE_ID" "$REMOTE_NAME" "$VPN_REMOTE_CIDR" || return 1
       fi
     fi
     echo "VPN Connection info..." && echo
@@ -656,8 +656,8 @@ fi
     echo "Authenticaion: SHA1"
     echo "PFS group: Off"
     echo "Lifetime: 28800"
-    if [[ "${SHOPCODE:-}" =~ ^[0-9]{8}$ ]] && [ -f /usr/local/sbin/mykos_refresh.py ]; then
-      "$MYKOS_PYTHON" -c 'import sys;sys.path.insert(0,"/usr/local/sbin");from mykos_refresh import vpn_up;vpn_up(sys.argv[1])' "$SHOPCODE" || echo 'UI signal deferred.' >&2
+    if [[ "${INSTANCE_ID:-}" =~ ^[0-9]{8}$ ]] && [ -f /usr/local/sbin/mykos_refresh.py ]; then
+      "$MYKOS_PYTHON" -c 'import sys;sys.path.insert(0,"/usr/local/sbin");from mykos_refresh import vpn_up;vpn_up(sys.argv[1])' "$INSTANCE_ID" || echo 'UI signal deferred.' >&2
     fi
   fi
 else
@@ -666,9 +666,9 @@ fi
 }
 
 rm_vpn() {
-[[ "$SHOPCODE" =~ ^[0-9]{8}$ ]] || { echo 'Invalid ID'; return 1; }
-[[ "$CONTAINER" =~ ^[0-9]{8}(\.[A-Za-z0-9_.-]+)?$ && "${CONTAINER:0:8}" = "$SHOPCODE" ]] || { echo 'Invalid container'; return 1; }
-local directory=".$SHOPCODE" path CONN found=0
+[[ "$INSTANCE_ID" =~ ^[0-9]{8}$ ]] || { echo 'Invalid ID'; return 1; }
+[[ "$CONTAINER" =~ ^[0-9]{8}(\.[A-Za-z0-9_.-]+)?$ && "${CONTAINER:0:8}" = "$INSTANCE_ID" ]] || { echo 'Invalid container'; return 1; }
+local directory=".$INSTANCE_ID" path CONN found=0
 [ -d "$directory" ] && [ ! -L "$directory" ] || { echo 'No connections.'; return 1; }
 for path in "$directory"/*.conn.conf; do
   [ -f "$path" ] && [ ! -L "$path" ] || continue
@@ -683,7 +683,7 @@ local confirmation
 read -r -p "Type $CONN to confirm removal: " confirmation || return 1
 [ "$confirmation" = "$CONN" ] || { echo 'Cancelled'; return 1; }
 # Use the existing text-admin workflow: remove the selected configuration and reload IPsec.
-/usr/local/sbin/mykos-vpn-gateway remove "$SHOPCODE" "$CONN" || return 1
+/usr/local/sbin/mykos-vpn-gateway remove "$INSTANCE_ID" "$CONN" || return 1
 if [ -f "$directory/$CONN.updown" ] && [ ! -L "$directory/$CONN.updown" ]; then
   podman exec "$CONTAINER" "/etc/ipsec.d/$CONN.updown" --remove "$CONN" || return 1
 fi
@@ -692,16 +692,16 @@ rm -f -- "$path" "$directory/$CONN.secrets" "$directory/$CONN.updown" "$director
 podman exec "$CONTAINER" ipsec auto --rereadsecrets || return 1
 echo "Removed VPN $CONN"
 if [ -f /usr/local/sbin/mykos_refresh.py ]; then
-  "$MYKOS_PYTHON" -c 'import sys;sys.path.insert(0,"/usr/local/sbin");from mykos_refresh import vpn_current;vpn_current(sys.argv[1])' "$SHOPCODE" || echo 'UI signal deferred.' >&2
+  "$MYKOS_PYTHON" -c 'import sys;sys.path.insert(0,"/usr/local/sbin");from mykos_refresh import vpn_current;vpn_current(sys.argv[1])' "$INSTANCE_ID" || echo 'UI signal deferred.' >&2
 fi
 }
 
 clear_vpns() {
-[ -f .$SHOPCODE.container ] && echo "Running container. Stop it first....." && return 
+[ -f .$INSTANCE_ID.container ] && echo "Running container. Stop it first....." && return 
 [ ! -d .$SHOPCDE ] && echo "No VPNs configured......" && return
-echo "About to wipe all connections for $SHOPCODE."
+echo "About to wipe all connections for $INSTANCE_ID."
 echo "Continue y/n?" && read -p ""
-[ "$REPLY" == "y" ] && [ "$REPLY" != "" ] && rm -rf .$SHOPCODE
+[ "$REPLY" == "y" ] && [ "$REPLY" != "" ] && rm -rf .$INSTANCE_ID
 }
 
 
@@ -714,13 +714,13 @@ echo "Continue y/n?" && read -p ""
 if [ "${1:-}" = "--add-host-vpn" ]; then
   [ "$#" -eq 1 ] || { echo "Invalid host VPN selection"; exit 1; }
   MYKOS_VPN_HOST=1
-  unset SHOPCODE CONTAINER
+  unset INSTANCE_ID CONTAINER
   add_vpn
   exit $?
 fi
 if [ "${1:-}" = "--add-vpn" ] || [ "${1:-}" = "--remove-vpn" ]; then
   [[ "$#" -eq 3 && "$2" =~ ^[0-9]{8}$ && "$3" =~ ^[0-9]{8}(\.[A-Za-z0-9_.-]+)?$ && "${3:0:8}" = "$2" ]] || { echo "Invalid container selection"; exit 1; }
-  SHOPCODE="$2"
+  INSTANCE_ID="$2"
   CONTAINER="$3"
   if [ "$1" = --remove-vpn ]; then rm_vpn; exit $?; fi
   add_vpn
@@ -745,12 +745,12 @@ while :; do
     printf '\u2503'${GREY}"  "${TEAL}"$(hostname)"${NC}'\n'
     printf '\u2503'${GREY}" Space    : $(df -h /backups | tail -1 | awk '{print $4}')"${NC}'\n'
     echo -e "\u2503${NC}"
-    echo -e "\u2503${GREY} ID : `[ -f .shopcode ] && cat .shopcode`${NC}"
-    echo -e "\u2503${GREY} Type : `[ -f .$SHOPCODE.postype ] && cat .$SHOPCODE.postype`${NC}"
-    echo -e "\u2503${GREY} Stat : `podman container inspect $SHOPCODE.$(hostname) --format '{{.State.Status}}' 2>/dev/null`${NC}"
+    echo -e "\u2503${GREY} ID : `[ -f .instance_id ] && cat .instance_id`${NC}"
+    echo -e "\u2503${GREY} Type : `[ -f .$INSTANCE_ID.postype ] && cat .$INSTANCE_ID.postype`${NC}"
+    echo -e "\u2503${GREY} Stat : `podman container inspect $INSTANCE_ID.$(hostname) --format '{{.State.Status}}' 2>/dev/null`${NC}"
     printf '\u2503''\n'
-    echo -e "\u2503${GREY}  $([ -f .$SHOPCODE.container ] && /usr/local/sbin/mykos-linux ip "$SHOPCODE" 2>/dev/null) ${NC}"
-    echo -e "\u2503${GREY} $([ -f .$SHOPCODE.container ] && /usr/local/sbin/mykos-linux vpn "$SHOPCODE" 2>/dev/null) ${NC}"
+    echo -e "\u2503${GREY}  $([ -f .$INSTANCE_ID.container ] && /usr/local/sbin/mykos-linux ip "$INSTANCE_ID" 2>/dev/null) ${NC}"
+    echo -e "\u2503${GREY} $([ -f .$INSTANCE_ID.container ] && /usr/local/sbin/mykos-linux vpn "$INSTANCE_ID" 2>/dev/null) ${NC}"
     printf '\u2503''\n'
     printf '\u2503''\033[1m'"-\033[0mContainers"'\n'
     printf '\u2503''\033[1m'" 1.\033[0m Status"'\n'
@@ -782,13 +782,13 @@ while :; do
         read selection
         case $selection in
           1) podman container ls ;;
-	  2) case "$OS" in win*|wns*|mac*|ubuntu*|android9|fedora43vm|fedora44vm|rh8vm|rh8desktopvm|rh9vm|rh9desktopvm|rh10vm|rh10desktopvm|rocky8vm|rocky8desktopvm|rocky9vm|rocky9desktopvm|rocky10vm|rocky10desktopvm|alma8vm|alma8desktopvm|alma9vm|alma9desktopvm|alma10vm|alma10desktopvm|oracle8vm|oracle8desktopvm|oracle9vm|oracle9desktopvm|oracle10vm|oracle10desktopvm|centos8vm|centos8desktopvm|centos9vm|centos9desktopvm|centos10vm|centos10desktopvm) if "$MYKOS_PYTHON" ./vm info "$SHOPCODE" >/dev/null 2>&1; then "$MYKOS_PYTHON" ./vm toggle "$SHOPCODE"; else stage_image; fi ;; *) if podman container exists "$SHOPCODE.$(hostname)"; then /usr/local/sbin/mykos-linux toggle "$SHOPCODE"; else stage_image; fi ;; esac ;;
-          3) case "$OS" in win*|wns*|mac*|ubuntu*|android9|fedora43vm|fedora44vm|rh8vm|rh8desktopvm|rh9vm|rh9desktopvm|rh10vm|rh10desktopvm|rocky8vm|rocky8desktopvm|rocky9vm|rocky9desktopvm|rocky10vm|rocky10desktopvm|alma8vm|alma8desktopvm|alma9vm|alma9desktopvm|alma10vm|alma10desktopvm|oracle8vm|oracle8desktopvm|oracle9vm|oracle9desktopvm|oracle10vm|oracle10desktopvm|centos8vm|centos8desktopvm|centos9vm|centos9desktopvm|centos10vm|centos10desktopvm) "$MYKOS_PYTHON" ./vm info "$SHOPCODE" ;; *) [ -f .$SHOPCODE.container ] && CONTAINER=$(cat .$SHOPCODE.container) && podman exec -it $CONTAINER su - root || echo "No running container.." ;; esac ;;
+	  2) case "$OS" in win*|wns*|mac*|ubuntu*|android9|fedora43vm|fedora44vm|rh8vm|rh8desktopvm|rh9vm|rh9desktopvm|rh10vm|rh10desktopvm|rocky8vm|rocky8desktopvm|rocky9vm|rocky9desktopvm|rocky10vm|rocky10desktopvm|alma8vm|alma8desktopvm|alma9vm|alma9desktopvm|alma10vm|alma10desktopvm|oracle8vm|oracle8desktopvm|oracle9vm|oracle9desktopvm|oracle10vm|oracle10desktopvm|centos8vm|centos8desktopvm|centos9vm|centos9desktopvm|centos10vm|centos10desktopvm) if "$MYKOS_PYTHON" ./vm info "$INSTANCE_ID" >/dev/null 2>&1; then "$MYKOS_PYTHON" ./vm toggle "$INSTANCE_ID"; else stage_image; fi ;; *) if podman container exists "$INSTANCE_ID.$(hostname)"; then /usr/local/sbin/mykos-linux toggle "$INSTANCE_ID"; else stage_image; fi ;; esac ;;
+          3) case "$OS" in win*|wns*|mac*|ubuntu*|android9|fedora43vm|fedora44vm|rh8vm|rh8desktopvm|rh9vm|rh9desktopvm|rh10vm|rh10desktopvm|rocky8vm|rocky8desktopvm|rocky9vm|rocky9desktopvm|rocky10vm|rocky10desktopvm|alma8vm|alma8desktopvm|alma9vm|alma9desktopvm|alma10vm|alma10desktopvm|oracle8vm|oracle8desktopvm|oracle9vm|oracle9desktopvm|oracle10vm|oracle10desktopvm|centos8vm|centos8desktopvm|centos9vm|centos9desktopvm|centos10vm|centos10desktopvm) "$MYKOS_PYTHON" ./vm info "$INSTANCE_ID" ;; *) [ -f .$INSTANCE_ID.container ] && CONTAINER=$(cat .$INSTANCE_ID.container) && podman exec -it $CONTAINER su - root || echo "No running container.." ;; esac ;;
           4) list_vpns ;;
   	  5) add_vpn ;;
           6) rm_vpn ;;
           7) clear_vpns ;;
-          s) set_working_shopcode ;;
+          s) set_working_instance_id ;;
           i) time install ;;
           p) prune-docker ;;
           m) podman image ls ;;

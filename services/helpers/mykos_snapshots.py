@@ -9,7 +9,7 @@ import tempfile
 import time
 
 import mykos_vm as vm
-from mykos_runtime import shopcode, target
+from mykos_runtime import instance_id, target
 from mykos_criu_cgroups import capture_context as native_cgroup_context
 from mykos_criu_cgroups import restore_context as restore_cgroup_context
 
@@ -45,7 +45,7 @@ def list_snapshots(shop=None):
         if not root().exists():return []
         vm.safe_dir(root())
         return [item for folder in sorted(root().iterdir()) if folder.is_dir() and not folder.is_symlink() and folder.name.isascii() and folder.name.isdigit() and len(folder.name)==8 for item in list_snapshots(folder.name)]
-    shopcode(shop)
+    instance_id(shop)
     folder = root()/shop
     if not folder.exists(): return []
     vm.safe_dir(folder)
@@ -76,7 +76,7 @@ def list_snapshots(shop=None):
 
 
 def capture_vm(shop):
-    shopcode(shop)
+    instance_id(shop)
     with vm.locked():
         value=vm.read(shop)
         if value.get('role')!='instance' or not value.get('ready'):
@@ -270,7 +270,7 @@ def native_data_mounts(state):
 
 def capture_native(shop):
     import mykos_linux
-    shopcode(shop)
+    instance_id(shop)
     with vm.locked():
         name,state=mykos_linux.inspect(shop)
         if not state.get('State',{}).get('Running'):raise ValueError('Start the container before taking a snapshot')
@@ -353,7 +353,7 @@ def capture_native(shop):
 
 
 def capture(shop):
-    shopcode(shop)
+    instance_id(shop)
     return capture_vm(shop) if vm.record_path(shop).is_file() else capture_native(shop)
 
 import re
@@ -366,7 +366,7 @@ def snapshot_id(value):
 
 
 def read_snapshot(shop, identifier, *, allow_deleting=False):
-    shopcode(shop);snapshot_id(identifier)
+    instance_id(shop);snapshot_id(identifier)
     folder=root()/shop/identifier
     marker=folder.parent/('.deleting-'+identifier+'.json')
     if marker.exists() or marker.is_symlink():
@@ -693,7 +693,7 @@ def recover_locked():
         if entry.is_symlink() or entry.stat().st_uid!=os.geteuid() or entry.stat().st_mode & 0o077:
             raise ValueError('Unsafe restore recovery index')
         record=json.loads(entry.read_text());journal=Path(record['journal']);transaction=journal.parent;data=record['recovery']
-        shopcode(data['shop'])
+        instance_id(data['shop'])
         if journal.name!='recovery.json' or entry.name!=transaction.name+'.json' or data.get('format')!=1:
             raise ValueError('Invalid restore recovery index')
         expected=vm.storage(data['shop']) if data['kind']=='vm' else root()

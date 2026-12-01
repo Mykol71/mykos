@@ -593,9 +593,10 @@ restore old session/revocation state, so data rollback is an explicit decision.
 
 ## What the next maintainer should know is unfinished
 
-The API and source still mix historical names (`shop`, `shopcode`, internal
-`template` role values) with current user-facing ID/image terminology. Preserve
-stored/API compatibility while improving prose. Authentication checks and OS
+The public API uses `instance_id` fields, while command examples and image
+templates use `INSTANCE_ID`. Internal `shop` variables and `template` role values
+remain in some modules. Preserve stored instance identities while maintaining
+consistent public terminology. Authentication checks and OS
 registries span several modules, and `index.html` is large; refactoring should
 first add boundary coverage, then consolidate behavior in small reviewable steps.
 

@@ -10,7 +10,7 @@ import time
 import mykos_vm as vm
 import mykos_host_monitoring as host
 import mykos_network as network
-from mykos_runtime import PODMAN, config, network_device, run, shopcode, target
+from mykos_runtime import PODMAN, config, network_device, run, instance_id, target
 
 
 def inspect(shop):
@@ -61,7 +61,7 @@ def remember(shop,name,state):
 
 def vpn_preflight(shop):
     """Inspect dependencies in a host Python child; never execute guest code."""
-    shopcode(shop)
+    instance_id(shop)
     name,state=inspect(shop)
     if (state.get('Config',{}).get('Labels') or {}).get('io.mykos.network.isolated') == 'true':
         raise ValueError('Copied instance networking is isolated; VPN activation is disabled')
@@ -101,7 +101,7 @@ def prepare_vpn(shop):
 
 def _prepare_vpn(shop):
     """Install boot reconnect support only for the existing customer bind mount."""
-    shopcode(shop)
+    instance_id(shop)
     name,state=inspect(shop)
     if (state.get('Config',{}).get('Labels') or {}).get('io.mykos.network.isolated') == 'true':
         raise ValueError('Copied instance networking is isolated; VPN activation is disabled')
@@ -161,7 +161,7 @@ def wait_boot(name,runner=run,timeout=240):
 
 
 def start(shop):
-    shopcode(shop)
+    instance_id(shop)
     with vm.locked():
         name,state=inspect(shop);require_persistent(state)
         if state.get('State',{}).get('Running'):return {'shop':shop,'state':'running','output':name}
@@ -198,7 +198,7 @@ def start(shop):
 
 
 def stop(shop):
-    shopcode(shop)
+    instance_id(shop)
     with vm.locked():
         name,state=inspect(shop);require_persistent(state)
         remember(shop,name,state)

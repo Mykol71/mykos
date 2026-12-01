@@ -66,8 +66,8 @@ def vpn_up(shop, run=default_run, timeout=90):
     import json,time
     import mykos_vm as vm
     import mykos_host_monitoring as host
-    from mykos_runtime import PODMAN,target,shopcode
-    shopcode(shop)
+    from mykos_runtime import PODMAN,target,instance_id
+    instance_id(shop)
     folder=vm.POS/('.'+shop)
     if folder.is_symlink() or not any(p.is_file() and not p.is_symlink() for p in folder.glob('*.conn.conf')):return False
     def inspect():return json.loads(run([PODMAN,'inspect',target(shop)],timeout=15))[0]
@@ -99,8 +99,8 @@ def lifecycle(shop, operation, run=default_run):
 def vpn_current(shop,run=default_run):
     import json
     import mykos_vm as vm,mykos_host_monitoring as host
-    from mykos_runtime import PODMAN,target,shopcode
-    shopcode(shop)
+    from mykos_runtime import PODMAN,target,instance_id
+    instance_id(shop)
     folder=vm.POS/('.'+shop)
     if not any(folder.glob('*.conn.conf')):notify(shop,'vpn','deleted');return
     info=json.loads(run([PODMAN,'inspect',target(shop)],timeout=15))[0]

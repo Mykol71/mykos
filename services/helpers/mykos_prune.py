@@ -76,7 +76,7 @@ def targets():
         pos = toolkit / 'pos'
         if pos.exists():
             for path in pos.iterdir():
-                if path.name in ('.vm', '.linux', '.shopcode', '.container') or re.fullmatch(r'\.[0-9]{8}(?:\.[A-Za-z0-9_-]+)?', path.name):
+                if path.name in ('.vm', '.linux', '.instance_id', '.container') or re.fullmatch(r'\.[0-9]{8}(?:\.[A-Za-z0-9_-]+)?', path.name):
                     result.append(path)
     result.extend([BUILD, *RUNTIME])
     for name in NATIVE_OS_NAMES:

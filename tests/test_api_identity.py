@@ -239,7 +239,7 @@ def test_image_os_details_available_to_dashboard_and_api(environment):
     response = client.get('/api/v2/nodes/01234567/details',
                           headers={'X-MYKOS-API-Key': key})
     assert response.status_code == 200
-    assert response.json() == {'shopcode': '01234567', **details}
+    assert response.json() == {'instance_id': '01234567', **details}
     status = client.get('/api/v2/nodes/01234567/status', headers={'X-MYKOS-API-Key': key}).json()
     assert {field: status[field] for field in ('image', 'os_type', 'os_version')} == {
         field: details[field] for field in ('image', 'os_type', 'os_version')}

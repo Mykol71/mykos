@@ -113,7 +113,7 @@ def collect(shop_filter=None):
         shop = match.group(1)
 
         if shop in observations:
-            print("Duplicate shop code:", shop)
+            print("Duplicate instance ID:", shop)
             continue
 
         existing = metadata.get(shop, {})

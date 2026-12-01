@@ -67,7 +67,7 @@ def native_build_os(args):
     return None
 
 
-def shopcode(value):
+def instance_id(value):
     if not isinstance(value, str) or not SHOP.fullmatch(value):
         raise ValueError('ID must be exactly eight ASCII digits')
     return value
@@ -234,7 +234,7 @@ def stage_images():
 
 
 def target(shop):
-    shopcode(shop)
+    instance_id(shop)
     matches = [x['name'] for x in containers() if x['shop'] == shop]
     if len(matches) != 1:
         raise ValueError('Expected exactly one managed container for shop; found %d' % len(matches))
@@ -266,10 +266,10 @@ def save_job(shop, value):
     try:
         with os.fdopen(fd, 'w') as f:
             json.dump(value, f);f.flush();os.fsync(f.fileno())
-        os.replace(name, JOBS / (shopcode(shop) + '.json'))
+        os.replace(name, JOBS / (instance_id(shop) + '.json'))
     finally:
         if os.path.exists(name): os.unlink(name)
 
 def job(shop):
-    path = JOBS / (shopcode(shop)+'.json')
+    path = JOBS / (instance_id(shop)+'.json')
     return json.loads(path.read_text()) if path.exists() else {'shop':shop,'state':'idle','output':''}

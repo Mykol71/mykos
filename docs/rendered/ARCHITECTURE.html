@@ -68,7 +68,7 @@ Load is normalized by CPU count. Containers and VPNs use downward bars from the
 Actual counts remain in the legend. No bar is drawn when there are no eligible
 configured resources or their totals are unavailable. Graph denominators come
 from the installed <code>/usr/local/share/mykos/pos</code> folder: top-level
-<code>.[eight-digit shopcode].container</code> regular files for Containers, and all regular
+<code>.[eight-digit instance ID].container</code> regular files for Containers, and all regular
 <code>*.conn.conf</code> files recursively for VPNs. Symlink files and directories are ignored.
 The root node collector publishes these counts in <code>status.json</code>; host metrics
 exposes them as <code>graph_totals</code> while the collector snapshot is at most 120 seconds
@@ -127,7 +127,7 @@ VirtualHost <strong>example</strong>, deliberately not installed into an existin
 <p>Privileged actions use two separate Unix sockets. The app authenticates sessions,
 API keys, and roles before contacting them. systemd owns socket permissions and
 starts one root helper per connection; helpers check the peer UID, validate ASCII
-shopcodes, enumerate real Podman targets, and execute fixed argument arrays.
+instance IDs, enumerate real Podman targets, and execute fixed argument arrays.
 The separate scheduled-command API accepts admin-key-authorized root shell and
 Windows guest PowerShell scripts. Its queue and results are root-private, and a
 30-second systemd timer dispatches isolated workers. The <code>mykosweb</code> service identity is nevertheless

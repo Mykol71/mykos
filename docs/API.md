@@ -118,7 +118,7 @@ curl --fail-with-body -sS -H "X-MYKOS-API-Key: $MYKOS_KEY" \
 Illustrative network result (addresses and node are examples, not production data):
 
 ```json
-{"shopcode":"01234567","eth1_ipv4":"192.0.2.10","addresses":[{"network":"podman","address":"10.88.0.2"}]}
+{"instance_id":"01234567","eth1_ipv4":"192.0.2.10","addresses":[{"network":"podman","address":"10.88.0.2"}]}
 ```
 
 Live diagnostic responses have this shape:
@@ -262,7 +262,7 @@ Do not build new integrations against these compatibility routes.
 
 | Status | Meaning / next action |
 |---|---|
-| 400 | Invalid eight-digit shopcode, invalid include fields, or bad route-level input |
+| 400 | Invalid eight-digit instance ID, invalid include fields, or bad route-level input |
 | 401 | Missing/expired browser session or missing, invalid, or revoked API key |
 | 403 | Admin privilege required, or missing/mismatched browser Origin |
 | 404 | Shop absent from collected inventory, or details unavailable |
@@ -764,3 +764,11 @@ For the [EL Server/Desktop profiles](IMAGE_BUILDS.md#el-server-and-gnome-desktop
 ### Browser inventory cache snapshot
 
 Authenticated browser GET `/api/web/inventory` combines the existing node, detail and extended caches in one response. `collection` includes per-cache freshness and age; `revision` identifies the cache data. Stale details are retained for last-known display and explicitly marked stale. GET `/api/web/inventory/{shop}` returns a selected node and its details, or null until collected; an eight-digit ID is required. Both endpoints preserve the edition field filter and existing signed-in/peer authorization. They are read-only and do not run guest lifecycle operations or collectors. Responses remain no-store.
+
+
+### Instance identifier naming
+
+Release 306 returns the eight-digit identifier in the `instance_id` response field.
+API clients should read that field consistently for inventory, status, network,
+resources, VPN and details responses. Numeric IDs, leading zeros and instance
+URLs retain their existing format.

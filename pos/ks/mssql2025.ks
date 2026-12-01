@@ -7,7 +7,7 @@ timesource --ntp-disable
 selinux --permissive
 firewall --disabled
 network  --bootproto=dhcp --device=link --ipv6=no --activate --onboot=on
-network  --hostname=SHOPCODE.HOSTNAME
+network  --hostname=INSTANCE_ID.HOSTNAME
 bootloader --disable
 lang en_US
 shutdown

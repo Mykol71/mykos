@@ -520,8 +520,8 @@ applicable vendor licensing terms.</p>
 <p>Optional ID-specific host scripts live at <code>/etc/mykos/instance-hooks/OS</code>. They
 run once after the new instance restores its base state, before startup is
 reported successful. Hooks must be executable root-owned files without
-group/world write access. Arguments are SHOPCODE and SHOPCODE.hostname;
-MYKOS_SHOPCODE, MYKOS_CONTAINER_NAME and MYKOS_OS are also set in the environment.
+group/world write access. Arguments are INSTANCE_ID and INSTANCE_ID.hostname;
+MYKOS_INSTANCE_ID, MYKOS_CONTAINER_NAME and MYKOS_OS are also set in the environment.
 The running generic base is never passed to these hooks.</p>
 <h2 id="build-output-and-instance-storage">Build output and instance storage</h2>
 <p>A successful <strong>unattended VM build</strong> installs and provisions the OS, verifies the installed
@@ -533,7 +533,7 @@ in <code>/opt/mykos-image/golden.tar.gz</code> as a compressed sparse archive, w
 <code>image.json</code> manifest; it is not just the small VM wrapper. Commit temporary
 files use the VM storage filesystem instead of filling <code>/var/tmp</code>. Fast
 ID-specific startup clones the immutable prepared state into private storage
-and restores RAM. Container names remain <code>SHOPCODE.hostname</code>, for example
+and restores RAM. Container names remain <code>INSTANCE_ID.hostname</code>, for example
 <code>12345678.prod.myk.sh</code>. Changes made by an instance do not modify the base.</p>
 <h2 id="memory-and-host-dependencies">Memory and host dependencies</h2>
 <h3 id="running-container-limit">Running-container limit</h3>
@@ -956,5 +956,12 @@ not move the process or change host cgroup settings.</p>
 instance. Verify the actual image result and guest workflow on dev, and clean only
 the disposable resources created by that check. The <a href="VALIDATION.html">validation record</a>
 distinguishes earlier live qualifications from this documentation-only review.</p>
+<h3 id="instance-identifier-conventions">Instance identifier conventions</h3>
+<p>Setup hooks receive the eight-digit ID as their first argument and in
+<code>MYKOS_INSTANCE_ID</code>. Update operator-owned hooks to use this environment variable
+when upgrading to release 306. The CLI keeps its current selection in
+<code>pos/.instance_id</code>; select an instance once after upgrading if no selection is
+saved there. Existing numbered instance files, containers and disks retain their
+names. Kickstart hostname templates use <code>INSTANCE_ID.HOSTNAME</code>.</p>
 <footer><svg xmlns="http://www.w3.org/2000/svg" style="color:#38bdf8" class="mykos-brand-flower" viewBox="0 0 24 33" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mykos-flower-stem" d="M12 21.8C14.5 25 8.5 28 10.5 31.5" stroke="#a16207" stroke-width="1.8"/><path class="mykos-flower-leaf" d="M11.8 26C12.3 22.6 16 21.8 18.6 22.4c-.4 3.3-3.4 5-6.8 3.6Z" fill="#4ade80" stroke="none"/><path class="mykos-flower-leaf mykos-flower-leaf-left" d="M10.6 28C10 24.7 6.3 23.7 3.8 24.2c.4 3.2 3.6 4.8 6.8 3.8Z" fill="#4ade80" stroke="none"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(0 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(36 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(72 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(108 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(144 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(180 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(216 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(252 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(288 12 12)"/><path d="M10.9 8.5C9.9 6.5 9.8 1.8 12 1.8s2.1 4.7 1.1 6.7Z" fill="#249fd1" stroke="#38bdf8" transform="rotate(324 12 12)"/><circle cx="12" cy="12" r="2.7" fill="#facc15" stroke="none"/></svg>
 <span>MYKOS documentation · <a href="mailto:mgreen@myk.sh">mgreen@myk.sh</a></span></footer></main></html>

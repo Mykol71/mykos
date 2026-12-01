@@ -13,7 +13,7 @@ import shlex
 import subprocess
 import tempfile
 import time
-from mykos_runtime import run, shopcode
+from mykos_runtime import run, instance_id
 import mykos_repository_policy as repository_policy
 
 REPOS = Path('/var/www/html')

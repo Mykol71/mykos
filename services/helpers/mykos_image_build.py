@@ -663,8 +663,8 @@ fi
 def instance_setup(shop, value):
     """Run optional operator-owned ID setup only after cloning the base state."""
     import stat
-    from mykos_runtime import shopcode
-    shopcode(shop)
+    from mykos_runtime import instance_id
+    instance_id(shop)
     path=Path('/etc/mykos/instance-hooks')/value['os']
     if not path.exists():return
     for parent in (path.parent,*path.parent.parents):
@@ -673,4 +673,4 @@ def instance_setup(shop, value):
     if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_mode & 0o022 or not info.st_mode & 0o100:
         raise ValueError('Instance hook must be an executable, root-owned regular file without group/world write access')
     subprocess.run([str(path),shop,value['name']],check=True,timeout=300,
-                   env={**os.environ,'MYKOS_SHOPCODE':shop,'MYKOS_CONTAINER_NAME':value['name'],'MYKOS_OS':value['os']})
+                   env={**os.environ,'MYKOS_INSTANCE_ID':shop,'MYKOS_CONTAINER_NAME':value['name'],'MYKOS_OS':value['os']})

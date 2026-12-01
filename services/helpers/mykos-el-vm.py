@@ -353,8 +353,8 @@ def wait_ready(value, timeout=900):
 
 def provision_disk(shop,value,disk):
     """Cold-provision only this new instance disk, before its first boot."""
-    from mykos_runtime import shopcode
-    shopcode(shop)
+    from mykos_runtime import instance_id
+    instance_id(shop)
     if value.get('os') not in PROFILES or value.get('role')!='instance' or value.get('ready'):raise ValueError('Provision only a new EL VM instance')
     disk=Path(disk)
     if disk.is_symlink() or not disk.is_file() or disk.stat().st_uid!=os.geteuid() or disk.stat().st_mode&0o022:raise ValueError('Unsafe new guest disk')

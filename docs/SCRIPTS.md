@@ -68,8 +68,8 @@ Backup account management is delivered by a separately installed private busines
 
 ## POS containers (`cd /usr/local/share/mykos/pos`)
 
-`./pos` is interactive: choose shopcode/image, build images, start/stop containers,
-connect as container root, and add/remove VPNs. It uses hidden files `.shopcode`,
+`./pos` is interactive: choose instance_id/image, build images, start/stop containers,
+connect as container root, and add/remove VPNs. It uses hidden files `.instance_id`,
 `.SHOP.postype`, `.SHOP.imagetype`, `.SHOP.container`, and `.SHOP/` VPN data. Preserve
 those files during upgrades. Current native choices and engines are listed in
 [image builds](IMAGE_BUILDS.md#all-supported-instance-types). EL6/EL7 use signed

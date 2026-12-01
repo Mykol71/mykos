@@ -3,7 +3,7 @@ import contextlib,hashlib,ipaddress,json,os,re,subprocess,time
 from pathlib import Path
 import mykos_vm as vm
 import mykos_network as network
-from mykos_runtime import config,run,shopcode,target
+from mykos_runtime import config,run,instance_id,target
 
 ROOT=Path('/var/lib/mykos/vpn-gateways')
 HOST_IPSEC=Path('/etc/ipsec.d')
@@ -13,7 +13,7 @@ NSENTER='/usr/bin/nsenter'
 
 
 def key(shop,connection):
-    if shop!='host':shopcode(shop)
+    if shop!='host':instance_id(shop)
     limit=69 if shop=='host' and isinstance(connection,str) and connection.startswith('mykos-') else 63
     if not isinstance(connection,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,'+str(limit)+'}',connection):raise ValueError('Invalid connection name')
     return shop+'-'+connection

@@ -123,7 +123,7 @@ def snapshot():
         ext = extended_nodes.get(shop, {}) or {}
         det = detail_nodes.get(shop, {}) or {}
         node = dict(entry)
-        node['shopcode'] = shop
+        node['instance_id'] = shop
         node['status'] = obs.get('status', 'unknown')
         node['vpn_status'] = obs.get('vpn_status', 'unknown')
         node['observation'] = obs
@@ -151,7 +151,7 @@ def snapshot():
 def node_by_shop(shop: str):
     validate_shop(shop)
     for n in snapshot()['nodes']:
-        if n['shopcode'] == shop: return n
+        if n['instance_id'] == shop: return n
     raise HTTPException(404, 'ID not in inventory')
 
 
@@ -185,7 +185,7 @@ def overview(request: Request):
 def geography(request: Request):
     authenticated(request)
     data=snapshot()
-    fields=('id','shopcode','name','shop_name','pos_type','lat','lon','status','os_type','os_version','app_info','network')
+    fields=('id','instance_id','name','shop_name','pos_type','lat','lon','status','os_type','os_version','app_info','network')
     return {'nodes':[{key:node[key] for key in fields if key in node} for node in data['nodes']],
             'hosts':data['hosts']}
 
@@ -378,7 +378,7 @@ def node(request: Request, shop: str):
 def node_status(request: Request, shop: str):
     authenticated(request)
     n=node_by_shop(shop)
-    return {'shopcode':shop, 'status':n['status'], 'running':n['running'],
+    return {'instance_id':shop, 'status':n['status'], 'running':n['running'],
             'vpn_status':n['vpn_status'], 'started_at_epoch':n['extended'].get('started_at_epoch'),
             'started_at': n['details'].get('started_at'),
             'image': n['image'], 'os_type': n['os_type'], 'os_version': n['os_version'], 'os_codename':n.get('os_codename')}
@@ -387,26 +387,26 @@ def node_status(request: Request, shop: str):
 @router.get('/nodes/{shop}/network')
 def node_network(request: Request, shop: str):
     authenticated(request)
-    return {'shopcode':shop, **node_by_shop(shop)['network']}
+    return {'instance_id':shop, **node_by_shop(shop)['network']}
 
 
 @router.get('/nodes/{shop}/resources')
 def node_resources(request: Request, shop: str):
     authenticated(request)
-    return {'shopcode':shop, **node_by_shop(shop)['resources']}
+    return {'instance_id':shop, **node_by_shop(shop)['resources']}
 
 
 @router.get('/nodes/{shop}/vpn')
 def node_vpn(request: Request, shop: str):
     authenticated(request)
     n=node_by_shop(shop)
-    return {'shopcode':shop, **n['vpn'], 'status':n['vpn_status']}
+    return {'instance_id':shop, **n['vpn'], 'status':n['vpn_status']}
 
 
 @router.get('/nodes/{shop}/details')
 def node_details(request: Request, shop: str):
     authenticated(request)
-    return {'shopcode':shop, **node_by_shop(shop)['details']}
+    return {'instance_id':shop, **node_by_shop(shop)['details']}
 
 
 @router.get('/nodes/{shop}/ipsec', summary='Live IPsec status from the existing helper')

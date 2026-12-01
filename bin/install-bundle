@@ -29,7 +29,7 @@ ALLOWED = ('/opt/mykos-web/', '/etc/systemd/system/mykos-',
            '/usr/local/sbin/mykos-', '/usr/local/sbin/mykos_runtime.py', '/usr/local/sbin/mykos_admin.py', '/usr/local/share/mykos/bin/',
            '/usr/local/share/mykos/pos/pos', '/usr/local/share/mykos/pos/pipework')
 DATA_PREFIXES = ('/opt/mykos-web/data/', '/opt/mykos-web/inventory.json',
-                 '/usr/local/share/mykos/pos/.shopcode', '/opt/mykos-web/.env')
+                 '/usr/local/share/mykos/pos/.instance_id', '/opt/mykos-web/.env')
 
 
 def fatal(s):

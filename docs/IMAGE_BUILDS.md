@@ -276,8 +276,8 @@ applicable vendor licensing terms.
 Optional ID-specific host scripts live at `/etc/mykos/instance-hooks/OS`. They
 run once after the new instance restores its base state, before startup is
 reported successful. Hooks must be executable root-owned files without
-group/world write access. Arguments are SHOPCODE and SHOPCODE.hostname;
-MYKOS_SHOPCODE, MYKOS_CONTAINER_NAME and MYKOS_OS are also set in the environment.
+group/world write access. Arguments are INSTANCE_ID and INSTANCE_ID.hostname;
+MYKOS_INSTANCE_ID, MYKOS_CONTAINER_NAME and MYKOS_OS are also set in the environment.
 The running generic base is never passed to these hooks.
 
 ## Build output and instance storage
@@ -291,7 +291,7 @@ in `/opt/mykos-image/golden.tar.gz` as a compressed sparse archive, with an
 `image.json` manifest; it is not just the small VM wrapper. Commit temporary
 files use the VM storage filesystem instead of filling `/var/tmp`. Fast
 ID-specific startup clones the immutable prepared state into private storage
-and restores RAM. Container names remain `SHOPCODE.hostname`, for example
+and restores RAM. Container names remain `INSTANCE_ID.hostname`, for example
 `12345678.prod.myk.sh`. Changes made by an instance do not modify the base.
 
 ## Memory and host dependencies
@@ -757,3 +757,13 @@ An Installing row or imported image tag alone is not proof of a usable prepared
 instance. Verify the actual image result and guest workflow on dev, and clean only
 the disposable resources created by that check. The [validation record](VALIDATION.md)
 distinguishes earlier live qualifications from this documentation-only review.
+
+
+### Instance identifier conventions
+
+Setup hooks receive the eight-digit ID as their first argument and in
+`MYKOS_INSTANCE_ID`. Update operator-owned hooks to use this environment variable
+when upgrading to release 306. The CLI keeps its current selection in
+`pos/.instance_id`; select an instance once after upgrading if no selection is
+saved there. Existing numbered instance files, containers and disks retain their
+names. Kickstart hostname templates use `INSTANCE_ID.HOSTNAME`.

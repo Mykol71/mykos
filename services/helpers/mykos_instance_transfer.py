@@ -14,7 +14,7 @@ import tarfile
 import time
 
 import mykos_vm as vm
-from mykos_runtime import shopcode, target
+from mykos_runtime import instance_id, target
 
 STATE = Path('/var/lib/mykos/instance-transfers')
 INBOX = Path('/opt/mykos-web/data/instance-transfer-inbox')
@@ -110,7 +110,7 @@ def checksum(path):
 
 
 def available(code):
-    shopcode(code)
+    instance_id(code)
     paths=[vm.record_path(code),vm.storage(code),vm.POS/('.'+code),vm.POS/'.linux'/(code+'.json')]
     paths.extend(vm.POS.glob('.'+code+'.*'))
     if any(path.exists() or path.is_symlink() for path in paths):
@@ -154,7 +154,7 @@ def capabilities(code):
 def validate_manifest(value):
     if not isinstance(value, dict) or value.get('protocol') != 1:
         raise ValueError('Unsupported transfer protocol')
-    identifier(value.get('job')); shopcode(value.get('destination', '')); digest(value.get('sha256'))
+    identifier(value.get('job')); instance_id(value.get('destination', '')); digest(value.get('sha256'))
     if type(value.get('size')) is not int or not 0 < value['size'] <= MAX_BYTES:
         raise ValueError('Invalid transfer size')
     if value.get('mode') not in ('memory', 'restart') or value.get('kind') not in ('vm', 'native'):
@@ -351,7 +351,7 @@ def peer_request(peer, method, path, value=None, payload=None):
 
 
 def select_source(code, expected_id=None):
-    shopcode(code)
+    instance_id(code)
     value = vm.read(code) if vm.record_path(code).exists() else None
     if value and (value.get('role') != 'instance' or not value.get('ready') or value.get('os') not in vm.VERSIONS):
         raise ValueError('Select a ready persistent instance')
@@ -404,7 +404,7 @@ def estimate_capture(code, state, kind, ram):
 def source_plan(code, destination, peer):
     from mykos_linux import require_persistent
     from mykos_runtime import NATIVE_OS_NAMES
-    identifier(peer); shopcode(destination)
+    identifier(peer); instance_id(destination)
     with vm.locked():
         selected = select_source(code)
         state = selected['state']; require_persistent(state)

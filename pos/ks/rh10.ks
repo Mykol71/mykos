@@ -10,7 +10,7 @@ selinux --permissive
 firewall --disabled
 # Build networking is selected automatically; Podman supplies runtime eth0 and LAN DHCP.
 network  --bootproto=dhcp --device=link --noipv6 --activate --onboot=on
-network  --hostname=SHOPCODE.HOSTNAME
+network  --hostname=INSTANCE_ID.HOSTNAME
 bootloader --disabled
 lang en_US.UTF-8
 shutdown

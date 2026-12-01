@@ -9,7 +9,7 @@ import re
 import shutil
 
 import mykos_vm as vm
-from mykos_runtime import shopcode, target
+from mykos_runtime import instance_id, target
 
 
 def checked_path(path):
@@ -56,7 +56,7 @@ def unshared(data, containers, selected_id):
 
 
 def selection(shop, confirmation, expected_id=None):
-    shopcode(shop)
+    instance_id(shop)
     if confirmation != shop:
         raise ValueError('Confirm the exact container ID before deletion')
     desktop = vm.record_path(shop).is_file()
