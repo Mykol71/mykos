@@ -72,7 +72,7 @@ vendor-RPM assembly; the five additional Linux families use official OCI bases;
 other EL/Fedora/SQL recipes use Kickstart rootfs creation. These are rootful
 managed containers sharing the host kernel.
 
-`sudo mykos` opens the top-level menu: choose **2. Containers**, then **c. Build
+`sudo mykos` opens the top-level menu: choose **1. Containers**, then **c. Build
 image**. The selected OS is saved per ID and passed to the configured staging
 helper. Native starts use the managed network and persistent lifecycle; the old
 global-RH8/pipework description does not describe the current path. Reopen an old

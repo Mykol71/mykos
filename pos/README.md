@@ -1,6 +1,6 @@
 # MYKOS images and instances
 
-Run `sudo mykos`, choose **2. Containers**, then **c. Build image**. To enter the
+Run `sudo mykos`, choose **1. Containers**, then **c. Build image**. To enter the
 POS menu directly on an installed host, use:
 
 ```bash

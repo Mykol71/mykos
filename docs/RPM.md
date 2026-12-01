@@ -72,7 +72,9 @@ See [bootstrap details and renewal/removal behavior](BOOTSTRAP.md).
 
 Back up deployment settings and identity data according to
 [installation recovery](INSTALL_SERVICES.md#file-snapshots-backup-and-restore),
-and back up guest disks and customer backup data separately. Then:
+and protect guest disks and external application data separately. Deployments
+with separately managed extensions require a matched package set; do not replace
+only their core package with the public edition. Then:
 
 ```bash
 sudo dnf upgrade mykos
@@ -117,14 +119,16 @@ private bridge; old pipework/macvlan instances need a separately planned migrati
 
 ## Install a downloaded signed RPM
 
-Historical EL9 filename example (release146); substitute the current signed
-release filename after downloading the RPM and public key
-from the matching trusted repository and verifying the key fingerprint:
+Select the current signed EL9 RPM from the [EL9 download directory](https://repo.myk.sh/mykos-1.5-for-x86_64-el9/)
+or the [current GitHub releases](https://github.com/Mykol71/mykos/releases).
+Download its public key and checksum manifest too. Keep the exact accepted RPM
+filename in `rpm_file`; the following release-308 filename is a verified example:
 
 ```bash
+rpm_file=mykos-1.5.20261024-308.el9.noarch.rpm
 sudo rpm --import ./RPM-GPG-KEY-MYKOS
-rpm -Kv ./mykos-1.5.20261024-146.el9.noarch.rpm
-sudo dnf --setopt=localpkg_gpgcheck=1 install ./mykos-1.5.20261024-146.el9.noarch.rpm
+rpm -Kv "./$rpm_file"
+sudo dnf --setopt=localpkg_gpgcheck=1 install "./$rpm_file"
 ```
 
 On RHEL 10, use the matching `.el10` filename. A checksum alone does
@@ -180,11 +184,12 @@ embedded in the public source archive or default RPM payload.
 
 ## Validation scope
 
-Release package/application/login checks on fresh RH9 and RH10 used isolated RHEL
-UBI init systems with repositories available. These checks cover installation,
-IP-first setup and authenticated HTTP sessions, not full bare-metal virtualization,
-physical NIC routing, CRIU compatibility or VM lifecycle validation. The user's
-vanilla RH9 server testing remains independent. See [validation record](VALIDATION.md).
+Historical package/application checks used isolated RHEL UBI init systems.
+Current public release 308 was built on EL9 and passed signed-payload fresh and
+upgrade staging for both targets. Neither those staged checks nor the historical
+UBI work qualify a fresh EL10 dependency installation, bare-metal KVM/CRIU, or
+guest lifecycle behavior. EL10 fresh installation remains blocked by its missing
+native checkpoint dependency. See [validation record](VALIDATION.md).
 
 ## Repository visibility and production storage
 
@@ -205,7 +210,7 @@ The only public repositories are MYKOS EL9 and MYKOS EL10.
 The same policy applies to the legacy `mykol.com` hostname and the
 [production repository listing](https://myk.sh/repos/). RHEL mirrors, historical
 EL8 MYKOS packages, internal repositories and the inventory endpoint remain local/LAN
-only. The repository root page lists the three public trees. Serving historical
+only. The repository root page lists the two public trees. Serving historical
 EL8 files on the LAN does not restore EL8 MYKOS host support.
 
 LAN repository clients resolve `repo.myk.sh` to `192.168.222.80`, keeping trusted
@@ -302,9 +307,15 @@ Repository links use the configured download server rather than the browser's in
 
 ## Private RPM download statistics
 
-Administrators can open **RPM stats** in the Repos pane. JSON and HTML reports
-are `/mykos/api/web/mykos/rpm-downloads` and the same path plus `/view`.
-Viewer and peer-forwarded access is denied. Unconfigured hosts
+The local **mgreen administrator browser login** can open **RPM stats** in the
+Repos pane. The report is private to that identity: other administrator accounts,
+viewer sessions, API keys and peer-forwarded requests are denied. A denial is an
+access boundary, not a missing report. Sign in on the report's own host first.
+
+[Open the private HTML report](/mykos/api/web/mykos/rpm-downloads/view) ·
+[View private JSON](/mykos/api/web/mykos/rpm-downloads).
+
+These URLs require that browser session; they are not anonymous download links. Unconfigured hosts
 report that state explicitly. Server commands are:
 
 ```bash
@@ -343,7 +354,10 @@ collection through rotation/compression; inode/head checkpoints handle
 replacement and truncation. Repository history starts when enabled; general
 access logs are not backfilled because they include unmarked deployment tests.
 
-Daily dates are UTC. Byte totals include every matching response body.
+Repository daily activity uses America/Chicago dates after Central-time collection;
+unrecoverable historical timestamps remain separately labeled UTC. GitHub traffic
+buckets stay UTC because GitHub supplies UTC calendar-day aggregates. Byte totals
+include every matching response body.
 Internal/external classification uses the client address Apache observes and
 configured internal ranges; adjust trusted proxy handling where applicable.
 The example covers loopback and the two established MYKOS LAN subnets. GitHub

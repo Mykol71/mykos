@@ -518,7 +518,7 @@ proof of remote DNS or internet forwarding.</p>
 boot-order guards are functional state. Do not clear them to make a UI indicator
 green. Read the <a href="NETWORKING.html#vpn-architecture-and-operations">VPN architecture and recovery procedure</a>
 and its diagrams before changing this area. The existing Add Gateway issue was
-deferred; this guide does not claim it was fixed. MYKOS-to-MYKOS peers are future work.</p>
+deferred; this guide does not claim it was fixed. Direct-IPv4 MYKOS-to-MYKOS peers are supported; see <a href="PEERS.html">peer hosts</a>.</p>
 <h3 id="memory-and-consoles">Memory and consoles</h3>
 <p>New native ID-specific containers use a 2 GiB Podman limit and a read-only cgroup
 mount; this is different from allocating RAM inside a QEMU VM. Native consoles
@@ -729,17 +729,15 @@ remain in some modules. Preserve stored instance identities while maintaining
 consistent public terminology. Authentication checks and OS
 registries span several modules, and <code>index.html</code> is large; refactoring should
 first add boundary coverage, then consolidate behavior in small reviewable steps.</p>
-<p>The released README can lag the maintained task guides. In this baseline it still
-mentions automatic domain HTTPS, whereas actual setup defaults to IP HTTP and
-requires <code>--configure-https</code> for domain/Certbot setup. Verify against released
-installer code and <a href="BOOTSTRAP.html">bootstrap instructions</a>. Do not repeat obsolete
-README assumptions in a new implementation.</p>
-<p>Unpublished PXE changes, application-specific multi-role authorization,
-MYKOS-to-MYKOS VPN peers, configurable application alert fields and automated
-compliance scanning are not established released capabilities. Some private
-build/sign/promotion scripts are deployment-specific automation, not a complete
-portable CI service. Existing test evidence has practical host/OS limits. Preserve
-these distinctions instead of claiming that passing tests settles them.</p>
+<p>Keep the root README and maintained guides aligned with installer behavior:
+setup defaults to IP HTTP, with <code>--configure-https</code> required for domain/Certbot
+setup. Verify changes against the <a href="BOOTSTRAP.html">bootstrap instructions</a>.</p>
+<p>PXE provisioning and application-specific roles belong to the separate business
+extension. MYKOS-to-MYKOS peers are supported for directly reachable, distinct
+IPv4 hosts; broader NAT topology support remains roadmap work. Configurable
+application alerts and automated compliance scanning remain future work. Some
+build/sign/promotion scripts are deployment-specific automation rather than a
+complete portable CI service. Preserve the documented host/OS validation limits.</p>
 <h2 id="a-useful-handoff-for-your-own-next-change">A useful handoff for your own next change</h2>
 <p>Leave the next human the problem and trigger, the files/entry points changed, why
 the chosen layer owns the behavior, state that must survive, and the failure and

@@ -1,6 +1,6 @@
 # MYKOS Public Roadmap
 
-Updated November 5, 2026. MYKOS is preparing a focused first stable public release. The priorities are reliable installation, clear support boundaries and tested everyday operations. Planned capabilities below are future work, with delivery based on validation rather than promised dates.
+Reviewed December 1, 2026. MYKOS is preparing a focused first stable public release. The priorities are reliable installation, clear support boundaries and tested everyday operations. Planned capabilities below are future work, with delivery based on validation rather than promised dates.
 
 ## Preparing the first stable release
 
@@ -31,7 +31,7 @@ Future work will assess internet-facing peer connections, servers behind NAT, en
 
 ## Reliability and platform validation
 
-The pilot will turn fresh-install findings into tested fixes and clearer installation instructions. Work includes complete host dependency resolution, representative native container and VM operations, scoped backup and restore checks, responsive status reporting and upgrade behavior that preserves customer resources.
+The pilot will turn fresh-install findings into tested fixes and clearer installation instructions. Work includes complete host dependency resolution, representative native container and VM operations, scoped instance snapshot recovery and installer rollback checks, responsive status reporting and upgrade behavior that preserves customer resources.
 
 RHEL 10 fresh-install readiness includes validation of the native checkpoint dependency. Staged package checks alone do not establish full host or guest compatibility.
 

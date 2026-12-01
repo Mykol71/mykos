@@ -67,7 +67,7 @@ These are selectable guest/image types, not additional supported host systems.
 
 Start with the [complete image build guide](IMAGE_BUILDS.md#all-supported-instance-types)
 for versions, prerequisites and the right native, unattended VM or manual route.
-In `sudo mykos`, select **2. Containers → c. Build image**. In the dashboard,
+In `sudo mykos`, select **1. Containers → c. Build image**. In the dashboard,
 **+** starts an instance from an already available image.
 
 ## Project design and business value

@@ -65,7 +65,9 @@ See <a href="BOOTSTRAP.html">bootstrap details and renewal/removal behavior</a>.
 <h2 id="upgrade-and-verify">Upgrade and verify</h2>
 <p>Back up deployment settings and identity data according to
 <a href="INSTALL_SERVICES.html#file-snapshots-backup-and-restore">installation recovery</a>,
-and back up guest disks and customer backup data separately. Then:</p>
+and protect guest disks and external application data separately. Deployments
+with separately managed extensions require a matched package set; do not replace
+only their core package with the public edition. Then:</p>
 <pre><code class="language-bash">sudo dnf upgrade mykos
 sudo mykos-setup --enable
 sudo python3.11 /usr/share/mykos/bin/mykos-install verify
@@ -101,12 +103,14 @@ VPNs are runtime state, outside the RPM payload. Updates preserve existing guest
 and do not migrate older networking automatically. New guests use the configured
 private bridge; old pipework/macvlan instances need a separately planned migration.</p>
 <h2 id="install-a-downloaded-signed-rpm">Install a downloaded signed RPM</h2>
-<p>Historical EL9 filename example (release146); substitute the current signed
-release filename after downloading the RPM and public key
-from the matching trusted repository and verifying the key fingerprint:</p>
-<pre><code class="language-bash">sudo rpm --import ./RPM-GPG-KEY-MYKOS
-rpm -Kv ./mykos-1.5.20261024-146.el9.noarch.rpm
-sudo dnf --setopt=localpkg_gpgcheck=1 install ./mykos-1.5.20261024-146.el9.noarch.rpm
+<p>Select the current signed EL9 RPM from the <a href="https://repo.myk.sh/mykos-1.5-for-x86_64-el9/">EL9 download directory</a>
+or the <a href="https://github.com/Mykol71/mykos/releases">current GitHub releases</a>.
+Download its public key and checksum manifest too. Keep the exact accepted RPM
+filename in <code>rpm_file</code>; the following release-308 filename is a verified example:</p>
+<pre><code class="language-bash">rpm_file=mykos-1.5.20261024-308.el9.noarch.rpm
+sudo rpm --import ./RPM-GPG-KEY-MYKOS
+rpm -Kv &quot;./$rpm_file&quot;
+sudo dnf --setopt=localpkg_gpgcheck=1 install &quot;./$rpm_file&quot;
 </code></pre>
 <p>On RHEL 10, use the matching <code>.el10</code> filename. A checksum alone does
 not authenticate the signer. Do not disable signature checks to bypass a failure.</p>
@@ -147,11 +151,12 @@ required host-local list before upgrading; removed rules cannot be inferred.</p>
 network access remains separately configured. No host-local policy values are
 embedded in the public source archive or default RPM payload.</p>
 <h2 id="validation-scope">Validation scope</h2>
-<p>Release package/application/login checks on fresh RH9 and RH10 used isolated RHEL
-UBI init systems with repositories available. These checks cover installation,
-IP-first setup and authenticated HTTP sessions, not full bare-metal virtualization,
-physical NIC routing, CRIU compatibility or VM lifecycle validation. The user&#39;s
-vanilla RH9 server testing remains independent. See <a href="VALIDATION.html">validation record</a>.</p>
+<p>Historical package/application checks used isolated RHEL UBI init systems.
+Current public release 308 was built on EL9 and passed signed-payload fresh and
+upgrade staging for both targets. Neither those staged checks nor the historical
+UBI work qualify a fresh EL10 dependency installation, bare-metal KVM/CRIU, or
+guest lifecycle behavior. EL10 fresh installation remains blocked by its missing
+native checkpoint dependency. See <a href="VALIDATION.html">validation record</a>.</p>
 <h2 id="repository-visibility-and-production-storage">Repository visibility and production storage</h2>
 <p>The current deployment serves repository files directly from production
 (<code>prod.myk.sh</code>, LAN <code>192.168.222.80</code>), under <code>/home/mykos-repositories</code>.
@@ -168,7 +173,7 @@ The only public repositories are MYKOS EL9 and MYKOS EL10.</p>
 <p>The same policy applies to the legacy <code>mykol.com</code> hostname and the
 <a href="https://myk.sh/repos/">production repository listing</a>. RHEL mirrors, historical
 EL8 MYKOS packages, internal repositories and the inventory endpoint remain local/LAN
-only. The repository root page lists the three public trees. Serving historical
+only. The repository root page lists the two public trees. Serving historical
 EL8 files on the LAN does not restore EL8 MYKOS host support.</p>
 <p>LAN repository clients resolve <code>repo.myk.sh</code> to <code>192.168.222.80</code>, keeping trusted
 HTTPS hostname verification while avoiding a public-address hairpin. Known
@@ -240,9 +245,13 @@ Podman runtime scopes or remove guest disks, images, notes or intentional snapsh
 <h3 id="repository-links-from-forwarded-dashboards">Repository links from forwarded dashboards</h3>
 <p>Repository links use the configured download server rather than the browser&#39;s incidental host or SSH tunnel port. A root-owned <code>/etc/mykos/repository-downloads.json</code> can set <code>{&quot;base_url&quot;:&quot;http://192.0.2.80/&quot;}</code> to a reachable LAN repository server (replace this documentation address with the actual server). Remote inventory clients retain their configured repository base. Otherwise the dashboard uses the configured MYKOS public origin&#39;s document root (<code>/</code>), matching a fresh bootstrap installation. Existing deployments serving repositories at <code>/repos/</code> or another path must set that exact base URL explicitly. Download configuration does not change Apache access controls: only supported MYKOS EL9/EL10 trees are public; updateos and other private repositories still require LAN access.</p>
 <h2 id="private-rpm-download-statistics">Private RPM download statistics</h2>
-<p>Administrators can open <strong>RPM stats</strong> in the Repos pane. JSON and HTML reports
-are <code>/mykos/api/web/mykos/rpm-downloads</code> and the same path plus <code>/view</code>.
-Viewer and peer-forwarded access is denied. Unconfigured hosts
+<p>The local <strong>mgreen administrator browser login</strong> can open <strong>RPM stats</strong> in the
+Repos pane. The report is private to that identity: other administrator accounts,
+viewer sessions, API keys and peer-forwarded requests are denied. A denial is an
+access boundary, not a missing report. Sign in on the report&#39;s own host first.</p>
+<p><a href="/mykos/api/web/mykos/rpm-downloads/view">Open the private HTML report</a> ·
+<a href="/mykos/api/web/mykos/rpm-downloads">View private JSON</a>.</p>
+<p>These URLs require that browser session; they are not anonymous download links. Unconfigured hosts
 report that state explicitly. Server commands are:</p>
 <pre><code class="language-bash">sudo /usr/local/sbin/mykos-download-stats report
 sudo /usr/local/sbin/mykos-download-stats report --json
@@ -276,7 +285,10 @@ MYKOS validation traffic is excluded. Opaque request IDs prevent duplicate
 collection through rotation/compression; inode/head checkpoints handle
 replacement and truncation. Repository history starts when enabled; general
 access logs are not backfilled because they include unmarked deployment tests.</p>
-<p>Daily dates are UTC. Byte totals include every matching response body.
+<p>Repository daily activity uses America/Chicago dates after Central-time collection;
+unrecoverable historical timestamps remain separately labeled UTC. GitHub traffic
+buckets stay UTC because GitHub supplies UTC calendar-day aggregates. Byte totals
+include every matching response body.
 Internal/external classification uses the client address Apache observes and
 configured internal ranges; adjust trusted proxy handling where applicable.
 The example covers loopback and the two established MYKOS LAN subnets. GitHub

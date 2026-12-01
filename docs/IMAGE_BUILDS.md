@@ -56,7 +56,7 @@ compressed streams are removed and never published as valid checkpoints.
 
 ## Start or resume a build
 
-From the main menu, use **2. Containers → c. Build image**. An already-open
+From the main menu, use **1. Containers → c. Build image**. An already-open
 terminal menu keeps its loaded shell functions: exit and reopen it after an
 upgrade before starting another build. The pane's **+** creates an instance from
 an available image; it does not build a missing image.
@@ -99,7 +99,7 @@ fresh guest installation has been retested on every host.
 
 #### Native EL and other Linux containers
 
-Run `sudo mykos`, choose **2. Containers**, then **c. Build image** and enter one OS identifier from
+Run `sudo mykos`, choose **1. Containers**, then **c. Build image** and enter one OS identifier from
 this table. Native builds use vendor RPM assembly, Kickstart/rootfs creation, or official OCI bases and Podman, rather than
 `pos/vm build` or the VM-only `mykos-image-build` command.
 
@@ -249,7 +249,7 @@ its published SHA-1 and a pinned SHA-256, and kept in private build storage.
 See the [publisher release notes](https://www.android-x86.org/releases/releasenote-9-0-r2.html)
 and [installation guide](https://www.android-x86.org/installhowto.html).
 
-Run `sudo mykos`, choose **2. Containers**, then **c. Build image**, `android9` and the required RAM.
+Run `sudo mykos`, choose **1. Containers**, then **c. Build image**, `android9` and the required RAM.
 For the direct CLI, run:
 
 ```bash

@@ -103,7 +103,7 @@ to the public Internet without a separately configured access gateway.
 
 ## Text admin workflow
 
-Run `sudo mykos` and choose **2. Containers** to open the POS menu:
+Run `sudo mykos` and choose **1. Containers** to open the POS menu:
 
 - `c`: create an OS image (RHEL keeps its existing build workflow).
 - `v`: list desktop image/instance metadata and assigned console/login URLs.

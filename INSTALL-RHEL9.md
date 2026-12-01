@@ -70,7 +70,7 @@ with the test hostname and its trusted issuing CA.
 - Open the [complete image catalog](docs/IMAGE_BUILDS.md#all-supported-instance-types).
   Verify legacy EL6/EL7, modern native Linux, the additional OCI families and
   VM/manual-install choices. Image availability is separate from host support.
-- For a needed build, use `sudo mykos` → **2. Containers → c. Build image**.
+- For a needed build, use `sudo mykos` → **1. Containers → c. Build image**.
   Dashboard **+** starts from a prepared image. Do not build all OS images merely
   to validate application installation or documentation.
 - **Jobs** is a full local administrator window; old native attempts are not

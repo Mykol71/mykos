@@ -231,3 +231,17 @@ required destinations; see the [release closeout steps](PACKAGING_README.md#7-pu
 `tests/test_review256.py` covers shared writable mount rejection and independent repository inventory reads. Business provisioning is tested separately in its extension package.
 
 GitHub traffic/report changes: run `python3 -m pytest -q tests/test_rpm_download_stats.py tests/test_github_traffic.py`. Check owner-only HTML and JSON access before loading data, stale/malformed snapshots, provider unique semantics, UTC daily labels, Central refresh timestamps, escaped labels, total ordering and the minute page refresh. Use synthetic aggregates and temporary SQLite files; do not create accounts or read production authentication data for these tests.
+
+
+### Documentation link coverage
+
+`tools/docs/check.py` checks rendered relative links, supported absolute
+`/mykos/docs/` links, owned-site documentation anchors, and the canonical EL9/EL10
+repository-configuration files. `tests/test_doc_link_checks.py` proves that
+missing absolute pages/anchors and missing repository configs fail the check.
+
+For a release, also GET the published owned URLs with certificate validation and
+record status, redirects and expected content. Private report links must be tested
+with their intended local browser identity; anonymous 401/403 is expected. Check
+third-party links separately and distinguish placeholders, LAN-only destinations,
+permission denials, TLS errors and timeouts from confirmed 404/410 failures.

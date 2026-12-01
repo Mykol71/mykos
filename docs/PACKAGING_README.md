@@ -221,3 +221,14 @@ The public core source archive and RPM payload are built with installed extensio
 An extension stores its root-owned descriptor and payload beneath `/usr/share/mykos-extensions/NAME/`. Every runtime file declares its checksum, permissions and matching core checksum. The installer rejects changed payloads, mismatched core builds, overlapping extensions, symlinks and host data destinations. Extensions cannot provide credentials or identity stores. Use the matching extension/core RPM versions. Verify the RPM signature before installation, then run `sudo mykos-setup` during a safe application maintenance window and reload the web service when Python web files changed. The installed manifest records the extension and its descriptor hash.
 
 Core runtime files replaced by a separately signed extension will differ from the core RPM's digest. Verify the original core RPM, extension RPM, extension manifest and `mykos-install verify` together; do not suppress RPM verification. Customer images, running containers, backups and host settings stay outside the extension package.
+
+
+### Public repository publication contract
+
+Each EL9/EL10 generation must include its canonical `repo/mykos-el9.repo` or
+`repo/mykos-el10.repo` alongside `RPM-GPG-KEY-MYKOS`, the signed target RPMs,
+source archive, updated checksum manifest and generated repository metadata.
+Validate the `.repo` URL, its `baseurl`/`gpgkey`, and `repodata/repomd.xml` through
+every supported public hostname and `/repos/` alias before declaring publication
+complete. Keep `gpgcheck=1`. Replacing a generation with only RPMs and metadata
+breaks the documented repository-configuration download.

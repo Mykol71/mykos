@@ -382,7 +382,7 @@ The reconnect/guard files, numeric peer endpoints, full-tunnel owner and
 boot-order guards are functional state. Do not clear them to make a UI indicator
 green. Read the [VPN architecture and recovery procedure](NETWORKING.md#vpn-architecture-and-operations)
 and its diagrams before changing this area. The existing Add Gateway issue was
-deferred; this guide does not claim it was fixed. MYKOS-to-MYKOS peers are future work.
+deferred; this guide does not claim it was fixed. Direct-IPv4 MYKOS-to-MYKOS peers are supported; see [peer hosts](PEERS.md).
 
 ### Memory and consoles
 
@@ -592,18 +592,16 @@ consistent public terminology. Authentication checks and OS
 registries span several modules, and `index.html` is large; refactoring should
 first add boundary coverage, then consolidate behavior in small reviewable steps.
 
-The released README can lag the maintained task guides. In this baseline it still
-mentions automatic domain HTTPS, whereas actual setup defaults to IP HTTP and
-requires `--configure-https` for domain/Certbot setup. Verify against released
-installer code and [bootstrap instructions](BOOTSTRAP.md). Do not repeat obsolete
-README assumptions in a new implementation.
+Keep the root README and maintained guides aligned with installer behavior:
+setup defaults to IP HTTP, with `--configure-https` required for domain/Certbot
+setup. Verify changes against the [bootstrap instructions](BOOTSTRAP.md).
 
-Unpublished PXE changes, application-specific multi-role authorization,
-MYKOS-to-MYKOS VPN peers, configurable application alert fields and automated
-compliance scanning are not established released capabilities. Some private
-build/sign/promotion scripts are deployment-specific automation, not a complete
-portable CI service. Existing test evidence has practical host/OS limits. Preserve
-these distinctions instead of claiming that passing tests settles them.
+PXE provisioning and application-specific roles belong to the separate business
+extension. MYKOS-to-MYKOS peers are supported for directly reachable, distinct
+IPv4 hosts; broader NAT topology support remains roadmap work. Configurable
+application alerts and automated compliance scanning remain future work. Some
+build/sign/promotion scripts are deployment-specific automation rather than a
+complete portable CI service. Preserve the documented host/OS validation limits.
 
 ## A useful handoff for your own next change
 

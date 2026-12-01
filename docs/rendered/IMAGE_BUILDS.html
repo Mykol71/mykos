@@ -64,7 +64,7 @@ compressed streams are removed and never published as valid checkpoints.</p>
 <!-- contents:end -->
 
 <h2 id="start-or-resume-a-build">Start or resume a build</h2>
-<p>From the main menu, use <strong>2. Containers → c. Build image</strong>. An already-open
+<p>From the main menu, use <strong>1. Containers → c. Build image</strong>. An already-open
 terminal menu keeps its loaded shell functions: exit and reopen it after an
 upgrade before starting another build. The pane&#39;s <strong>+</strong> creates an instance from
 an available image; it does not build a missing image.</p>
@@ -95,7 +95,7 @@ EL6/EL7/EL8 guest availability does not add those releases as host platforms.
 These are the current accepted image/instance selections, not a claim that every
 fresh guest installation has been retested on every host.</p>
 <h4 id="native-el-and-other-linux-containers">Native EL and other Linux containers</h4>
-<p>Run <code>sudo mykos</code>, choose <strong>2. Containers</strong>, then <strong>c. Build image</strong> and enter one OS identifier from
+<p>Run <code>sudo mykos</code>, choose <strong>1. Containers</strong>, then <strong>c. Build image</strong> and enter one OS identifier from
 this table. Native builds use vendor RPM assembly, Kickstart/rootfs creation, or official OCI bases and Podman, rather than
 <code>pos/vm build</code> or the VM-only <code>mykos-image-build</code> command.</p>
 <table>
@@ -501,7 +501,7 @@ The installer is fetched from the upstream project over HTTPS, checked against
 its published SHA-1 and a pinned SHA-256, and kept in private build storage.
 See the <a href="https://www.android-x86.org/releases/releasenote-9-0-r2.html">publisher release notes</a>
 and <a href="https://www.android-x86.org/installhowto.html">installation guide</a>.</p>
-<p>Run <code>sudo mykos</code>, choose <strong>2. Containers</strong>, then <strong>c. Build image</strong>, <code>android9</code> and the required RAM.
+<p>Run <code>sudo mykos</code>, choose <strong>1. Containers</strong>, then <strong>c. Build image</strong>, <code>android9</code> and the required RAM.
 For the direct CLI, run:</p>
 <pre><code class="language-bash">sudo /usr/share/mykos/pos/vm create android9 --ram-mib 2048
 </code></pre>

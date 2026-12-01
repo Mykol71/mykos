@@ -3,6 +3,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit,unquote
 import ast,hashlib,json,re,xml.etree.ElementTree as ET
+from local_links import resolve
 ROOT=Path(__file__).resolve().parents[2];DOCS=ROOT/'docs'
 class Page(HTMLParser):
  def __init__(self,text):
@@ -18,13 +19,16 @@ links=0
 for name,page in pages.items():
  for href in page.links:
   url=urlsplit(href)
-  if url.scheme or url.netloc or url.path.startswith('/'):continue
-  target=unquote(url.path) or name
-  assert '..' not in Path(target).parts,(name,href)
-  if target.endswith('.html'):
-   assert target in pages,(name,href,'missing page')
-   if url.fragment:assert unquote(url.fragment) in pages[target].ids,(name,href,'missing anchor')
-  else:assert (DOCS/target).is_file(),(name,href,'missing asset')
+  resolved=resolve(href,DOCS/'rendered'/name,ROOT)
+  if resolved is None:continue
+  target,fragment=resolved
+  # Viewer images live beside the source docs, while HTML pages are rendered.
+  if not url.scheme and not url.netloc and not url.path.startswith('/'):
+   relative=unquote(url.path) or name
+   target=(DOCS/'rendered'/relative) if relative.endswith('.html') else DOCS/relative
+  assert target.is_file(),(name,href,'missing page or asset')
+  if target.suffix=='.html' and fragment:
+   assert unquote(fragment) in Page(target.read_text()).ids,(name,href,'missing anchor')
   links+=1
  # Ensure render retained each Markdown local link and converted page suffixes.
  source=(DOCS/name.replace('.html','.md')).read_text()
@@ -58,4 +62,30 @@ for name in pages:
  text=(DOCS/'rendered'/name).read_text()
  assert 'color-scheme:only light' in text and 'name="color-scheme" content="only light"' in text
  assert '<script' not in text.lower(),name
-print(json.dumps({'html_pages':len(pages),'local_links':links,'diagrams':len(models),'protected_originals':len(protected),'allowlists':'exact','theme':'permanent light'},indent=2))
+# Check source entrypoints too: their links need not appear in viewer HTML.
+source_links=0
+def source_anchors(path):
+ if path.suffix=='.html':return Page(path.read_text()).ids
+ if path.suffix!='.md':return set()
+ import html
+ seen={};ids=set()
+ for line in path.read_text().splitlines():
+  match=re.match(r'^#{1,6}\s+(.+?)\s*#*$',line)
+  if not match:continue
+  text=html.unescape(re.sub(r'<[^>]+>','',match[1])).lower().replace('`','')
+  base=re.sub(r'[^\w\- ]','',text).replace(' ','-');count=seen.get(base,0);seen[base]=count+1
+  ids.add(base+('-'+str(count) if count else ''))
+ return ids
+for source in sorted(set([*ROOT.rglob('README.md'),ROOT/'INSTALL-RHEL9.md'])):
+ if not source.is_file():continue
+ for href in re.findall(r'!?\[[^\]\n]*\]\(([^\s)]+)\)',source.read_text()):
+  resolved=resolve(href,source,ROOT)
+  if resolved is None:continue
+  target,fragment=resolved
+  assert target.exists(),(str(source.relative_to(ROOT)),href,'missing page or asset')
+  if fragment:
+   rendered=DOCS/'rendered'/(target.stem+'.html')
+   actual=rendered if target.parent==DOCS and target.suffix=='.md' and rendered.is_file() else target
+   assert unquote(fragment) in source_anchors(actual),(str(source.relative_to(ROOT)),href,'missing anchor')
+  source_links+=1
+print(json.dumps({'html_pages':len(pages),'local_links':links,'source_entrypoint_links':source_links,'diagrams':len(models),'protected_originals':len(protected),'allowlists':'exact','theme':'permanent light'},indent=2))

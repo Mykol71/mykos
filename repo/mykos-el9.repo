@@ -1,0 +1,6 @@
+[mykos-el9]
+name=MYKOS 1.5 for Enterprise Linux 9 - x86_64
+baseurl=https://repo.myk.sh/mykos-1.5-for-x86_64-el9/
+enabled=1
+gpgcheck=1
+gpgkey=https://repo.myk.sh/mykos-1.5-for-x86_64-el9/RPM-GPG-KEY-MYKOS

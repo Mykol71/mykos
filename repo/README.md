@@ -30,17 +30,17 @@ Use the current storage and synchronization sections below.
 ┃ x. Exit
 ┗━
 Select: 1
-https://prod.mykol.com/rhel-10-for-x86_64-appstream-rpms/
-https://prod.mykol.com/rhel-10-for-x86_64-baseos-rpms/
-https://prod.mykol.com/rhel-7-server-extras-rpms/
-https://prod.mykol.com/rhel-7-server-optional-rpms/
-https://prod.mykol.com/rhel-7-server-rpms/
-https://prod.mykol.com/rhel-8-for-x86_64-appstream-rpms/
-https://prod.mykol.com/rhel-8-for-x86_64-baseos-rpms/
-https://prod.mykol.com/rhel-9-for-x86_64-appstream-rpms/
-https://prod.mykol.com/rhel-9-for-x86_64-baseos-rpms/
-https://prod.mykol.com/support/
-https://prod.mykol.com/updateos/
+https://repo.myk.sh/rhel-10-for-x86_64-appstream-rpms/
+https://repo.myk.sh/rhel-10-for-x86_64-baseos-rpms/
+https://repo.myk.sh/rhel-7-server-extras-rpms/
+https://repo.myk.sh/rhel-7-server-optional-rpms/
+https://repo.myk.sh/rhel-7-server-rpms/
+https://repo.myk.sh/rhel-8-for-x86_64-appstream-rpms/
+https://repo.myk.sh/rhel-8-for-x86_64-baseos-rpms/
+https://repo.myk.sh/rhel-9-for-x86_64-appstream-rpms/
+https://repo.myk.sh/rhel-9-for-x86_64-baseos-rpms/
+https://repo.myk.sh/support/
+https://repo.myk.sh/updateos/
 Press enter to continue..
 ```
 

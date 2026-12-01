@@ -70,12 +70,12 @@ After configuring the signed MYKOS repository for your RHEL release:
 sudo dnf install mykos
 ```
 
-On a fresh host, the RPM automatically starts `mykos-firstboot.service` after
-the package transaction. Setup derives the certificate domain from the last
-two labels of the host's fully qualified hostname, configures Apache/Certbot
-HTTPS, and initializes MYKOS. For example, `prod.example.com` uses
-`example.com`; that domain must resolve publicly to the server, with TCP 80
-and 443 reachable. Existing configured installations are preserved.
+On a fresh host, the RPM starts `mykos-firstboot.service` after the package
+transaction. Setup configures IP-based HTTP access and initializes MYKOS; it
+does not require a public domain or request a certificate by default. Existing
+configured installations retain their settings. Domain HTTPS is an explicit
+opt-in using `sudo mykos-setup --configure-https` after its DNS and port
+prerequisites are ready.
 
 ```bash
 sudo systemctl status mykos-firstboot.service --no-pager
@@ -83,10 +83,11 @@ sudo journalctl -u mykos-firstboot.service --no-pager
 sudo /usr/local/sbin/mykos-users create NAME --role admin
 ```
 
-The application opens at `https://DOMAIN/mykos/`. API documentation is at
+Default access is `http://SERVER_IP/mykos/`; optional domain HTTPS uses
+`https://DOMAIN/mykos/`. API documentation is at
 `/mykos/api/v2/docs`, and operator guides at `/mykos/docs`.
 
-For a source bundle that configures HTTPS before installing the RPM:
+For source-bundle IP setup and signed RPM installation:
 
 ```bash
 sudo bash bin/install bootstrap
@@ -124,7 +125,7 @@ fresh guest installation has been retested on every host.
 
 #### Native EL and other Linux containers
 
-Run `sudo mykos`, choose **2. Containers**, then **c. Build image** and enter one OS identifier from
+Run `sudo mykos`, choose **1. Containers**, then **c. Build image** and enter one OS identifier from
 this table. Native builds use signed RPM rootfs workers, Kickstart/rootfs creation or official OCI bases and Podman, rather than
 `pos/vm build` or the VM-only `mykos-image-build` command.
 
@@ -303,7 +304,7 @@ Production now serves the [EL9 MYKOS repository](https://myk.sh/repos/mykos-1.5-
 downloads, RHEL mirrors and other private repository content remain LAN-only. See [repository access and installation](docs/RPM.md#repository-visibility-and-production-storage)
 for current storage, client settings and publication destinations.
 
-Administrators can track repository RPM transfers and separate GitHub release-asset counters through the Repos pane’s **RPM stats** report and the server CLI. Collection is opt-in on the repository host; see [private RPM download statistics](docs/RPM.md#private-rpm-download-statistics) for accounting semantics and setup.
+Administrators can track repository RPM transfers and separate GitHub release-asset counters through the Repos pane’s **RPM stats** report and the server CLI. Collection is opt-in on the repository host; see [private RPM download statistics](https://myk.sh/mykos/docs/RPM.html#private-rpm-download-statistics) for accounting semantics and setup.
 
 Legacy EL6/EL7 guest details, final upstream archives and explicit LAN mirror sync selections are documented in the [image build guide](docs/IMAGE_BUILDS.md#legacy-enterprise-linux-guests). MYKOS host packages remain EL9/EL10 only.
 
